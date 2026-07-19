@@ -29,6 +29,7 @@ test("public repository boundary rejects internal evidence, databases, secrets, 
     "inventory/schema.sql",
     "inventory/raw/DO-NOT-PUBLISH.md",
     "src/public-data-inventory.ts",
+    "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
   ]) {
     assert.equal(isForbiddenPublicRepositoryPath(path), false, path);
   }

@@ -6,11 +6,11 @@ export function createServer(): McpServer {
   const server = new McpServer(
     {
       name: "korea-public-data-catalog-mcp",
-      version: "0.2.0-beta.1",
+      version: "0.3.0-beta.2",
     },
     {
       instructions:
-        "사용자가 만들고 싶은 서비스·분석을 설명하면 recommend_data_combination 또는 design_public_data_product를 우선 호출하세요. 먼저 get_inventory_coverage_status로 BETA_PREVIEW인지 production 서명 릴리스인지 확인하세요. 기본 베타는 소수의 정적 메타데이터 예시만 제공하며 대한민국 전체 목록이 아닙니다. 데이터명·기관·공식 링크와 조합 아이디어는 참고용으로만 제시하고, 외부 공공 API나 실제 데이터 값을 조회했다고 말하지 마세요. 이용조건·현재성·스키마·결합 키·지역 적용 가능성은 공식 페이지와 원자료로 다시 확인해야 하며 법률 자문·이용 승인·정부 인증·정확성·완전성을 보증하면 안 됩니다.",
+        "사용자가 만들고 싶은 서비스·분석을 설명하면 recommend_data_combination 또는 design_public_data_product를 우선 호출하세요. 기본 PUBLIC_CATALOG_BETA는 2026-06-30 공공데이터포털 월간 CSV의 96,056개 고유 목록 행을 정적으로 검색합니다. 포털 표시 수 87,581과 차이가 있으므로 대한민국 전체 현재 총량이라고 말하지 마세요. 데이터 종류·기관·분류·형식·키워드·공식 링크와 조합 아이디어까지만 안내하며 외부 API나 실제 데이터 값을 조회했다고 말하지 마세요. 실제 내용·최신성·이용조건·스키마·결합 키는 연결된 공식 페이지에서 확인해야 합니다.",
     },
   );
 

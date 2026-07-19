@@ -11,7 +11,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const execAsync = promisify(exec);
 const root = resolve(import.meta.dirname, "..");
 const publicDist = resolve(root, "dist");
-const maximumPublicPackageBytes = 5 * 1024 * 1024;
+const maximumPublicPackageBytes = 10 * 1024 * 1024;
 const expectedPublicTools = [
   "check_combination_feasibility",
   "design_public_data_product",
@@ -26,6 +26,7 @@ const expectedPublicModules = [
   "index",
   "legal-compliance",
   "legal-release-runtime",
+  "public-catalog-inventory",
   "public-data-inventory",
   "public-data-tools",
   "server",
@@ -109,6 +110,11 @@ test("package manifest exposes one public bin and keeps all source MCP commands 
   assert.ok(manifest.files?.includes("dist/*.js"));
   assert.ok(manifest.files?.includes("LICENSE"));
   assert.ok(manifest.files?.includes("docs/BEGINNER-GUIDE.md"));
+  assert.ok(
+    manifest.files?.includes(
+      "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
+    ),
+  );
   assert.equal(manifest.files?.includes("dist"), false);
   assert.equal(manifest.files?.some((path) => path.startsWith("dist/data/")), false);
   assert.equal(manifest.files?.some((path) => path.includes("source-mcp")), false);
@@ -148,8 +154,12 @@ test("npm pack dry-run excludes legacy source MCP code, catalogs, and inventory 
     "LICENSE",
     "SECURITY.md",
     "docs/BEGINNER-GUIDE.md",
+    "docs/CLAUDE-SETUP.md",
+    "docs/PROMPT-EXAMPLES.md",
     "docs/IMAGE-ASSET.md",
-    "docs/assets/korea-public-data-mcp-hero.png",
+    "docs/assets/korea-public-data-mcp-flow-v2.png",
+    "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
+    "catalog/data-go-kr-public-catalog-2026-06-30.manifest.json",
   ]) {
     assert.ok(paths.includes(expected), `missing public package file ${expected}`);
   }
@@ -202,8 +212,8 @@ test("public package entrypoint exposes exactly the seven static metadata tools"
       is_national_total: boolean;
     };
     assert.equal(value.available, true);
-    assert.equal(value.release_channel, "BETA_PREVIEW");
-    assert.equal(value.record_count, 14);
+    assert.equal(value.release_channel, "PUBLIC_CATALOG_BETA");
+    assert.equal(value.record_count, 96_056);
     assert.equal(value.is_national_total, false);
   } finally {
     await client.close();

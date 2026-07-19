@@ -1,0 +1,10 @@
+{
+  "name": "korea-public-data-catalog-mcp-desktop-extension",
+  "version": "0.3.0-beta.2",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "4.4.3"
+  }
+}

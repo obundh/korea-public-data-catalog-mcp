@@ -1,9 +1,9 @@
 {
   "name": "korea-public-data-catalog-mcp",
-  "version": "0.2.0-beta.1",
+  "version": "0.3.0-beta.2",
   "private": true,
   "license": "MIT",
-  "description": "Static Korean public-data metadata discovery and product-planning MCP beta with no live API calls",
+  "description": "Static data.go.kr metadata routing and product-planning MCP with 96,056 catalog rows and no live API calls",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/obundh/korea-public-data-catalog-mcp.git"
@@ -36,15 +36,22 @@
     "LICENSE",
     "SECURITY.md",
     "docs/BEGINNER-GUIDE.md",
+    "docs/CLAUDE-SETUP.md",
+    "docs/PROMPT-EXAMPLES.md",
     "docs/IMAGE-ASSET.md",
-    "docs/assets/korea-public-data-mcp-hero.png"
+    "docs/assets/korea-public-data-mcp-flow-v2.png",
+    "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
+    "catalog/data-go-kr-public-catalog-2026-06-30.manifest.json"
   ],
   "scripts": {
     "build": "node scripts/clean-dist.mjs dist && tsc -p tsconfig.public.json",
     "check": "tsc -p tsconfig.public.json --noEmit",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
-    "test": "npm run build --silent && node --disable-warning=ExperimentalWarning --import tsx --test tests/build-artifacts.test.ts tests/beta-preview-inventory.test.ts tests/beta-prompt-quality.test.ts tests/legal-compliance.test.ts tests/privacy-safety.test.ts tests/legal-rights-approval.test.ts tests/legal-rights-resolution.test.ts tests/source-collection-authorization.test.ts tests/legal-safe-snapshot.test.ts tests/legal-safe-search-index.test.ts tests/legal-takedown-denylist.test.ts tests/legal-safe-signed-release.test.ts tests/legal-schema-migration.test.ts tests/raw-artifact-governance.test.ts tests/public-data-inventory.test.ts tests/public-repository-boundary.test.ts",
+    "test": "npm run build --silent && node --disable-warning=ExperimentalWarning --import tsx --test tests/build-artifacts.test.ts tests/public-catalog-inventory.test.ts tests/public-catalog-prompt-quality.test.ts tests/beta-preview-inventory.test.ts tests/beta-prompt-quality.test.ts tests/legal-compliance.test.ts tests/privacy-safety.test.ts tests/legal-rights-approval.test.ts tests/legal-rights-resolution.test.ts tests/source-collection-authorization.test.ts tests/legal-safe-snapshot.test.ts tests/legal-safe-search-index.test.ts tests/legal-takedown-denylist.test.ts tests/legal-safe-signed-release.test.ts tests/legal-schema-migration.test.ts tests/raw-artifact-governance.test.ts tests/public-data-inventory.test.ts tests/public-repository-boundary.test.ts",
+    "catalog:build": "node scripts/build-public-catalog.mjs",
+    "desktop:validate": "npx --yes @anthropic-ai/mcpb@2.1.2 validate desktop-extension/manifest.json",
+    "desktop:pack": "npm run build --silent && node scripts/build-desktop-extension.mjs",
     "legacy:source:build": "node scripts/clean-dist.mjs dist-legacy && tsc -p tsconfig.legacy-source.json && node scripts/copy-source-mcp-assets.mjs --output-root=dist-legacy",
     "legacy:source:check": "tsc -p tsconfig.legacy-source.json --noEmit",
     "legacy:source:dev": "tsx src/source-mcp/index.ts",
