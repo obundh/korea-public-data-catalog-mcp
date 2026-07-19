@@ -8,7 +8,7 @@ async function main(): Promise<void> {
   const server = createServer();
   await server.connect(new StdioServerTransport());
   console.error(
-    "korea-public-data-catalog-mcp beta가 stdio에서 실행 중입니다 (기본: 정적 베타 예시, 네트워크 미사용).",
+    "korea-public-data-catalog-mcp가 stdio에서 실행 중입니다 (기본: 2026-06-30 정적 공공데이터 목록, 네트워크 미사용).",
   );
 }
 

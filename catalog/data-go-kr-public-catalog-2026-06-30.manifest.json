@@ -1,0 +1,41 @@
+{
+  "catalog_version": "data-go-kr-public-routing-catalog-v1",
+  "source_id": "data-go-kr-monthly-list",
+  "source_url": "https://www.data.go.kr/data/15062804/fileData.do",
+  "source_snapshot_date": "2026-06-30",
+  "source_artifact_sha256": "eaf911c6171ed7ca4e37c58f8afff866ff37f15b763cc5746c347ea347613c67",
+  "parsed_record_count": 96056,
+  "source_reported_record_count": 87581,
+  "count_discrepancy": 8475,
+  "catalog_type_counts": {
+    "FILE": 83695,
+    "API": 12061,
+    "STD": 300
+  },
+  "row_identity": [
+    "catalog_type",
+    "catalog_key"
+  ],
+  "fields": [
+    "catalog_key",
+    "catalog_type",
+    "title",
+    "provider",
+    "classification",
+    "format",
+    "update_cycle",
+    "official_url",
+    "source_license_label",
+    "keywords"
+  ],
+  "global_fields": [
+    "source_snapshot_date"
+  ],
+  "contains_actual_data_values": false,
+  "contains_source_descriptions": false,
+  "contains_contact_details": false,
+  "uncompressed_bytes": 30860935,
+  "compressed_bytes": 4776549,
+  "uncompressed_sha256": "7205c25deb1e679853a791959ac8dcd25df980198811aea4496c0f9bdfb665a1",
+  "compressed_sha256": "cb0a1842738fc7f134a4bfe5dd8aba9313ae3bacd578750a36eb335a399eec1f"
+}

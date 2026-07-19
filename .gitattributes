@@ -17,3 +17,4 @@
 /.env export-ignore
 /.env.* export-ignore
 /.env.example -export-ignore
+/catalog/*.gz binary

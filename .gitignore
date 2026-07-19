@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-legacy/
+artifacts/
+.mcpb-stage/
 .env
 .env.*
 !.env.example

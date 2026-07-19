@@ -1,11 +1,12 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod/v4";
 
-import {
+import type {
   PublicDataInventory,
-  type PublicDataRecordKind,
+  PublicDataRecordKind,
 } from "./public-data-inventory.js";
 import { BetaPreviewInventory } from "./beta-preview-inventory.js";
+import { PublicCatalogInventory } from "./public-catalog-inventory.js";
 import {
   resolveVerifiedRuntimeLegalRelease,
   type RuntimeLegalRelease,
@@ -16,9 +17,12 @@ export interface PublicDataToolOptions {
   mode?: PublicDataRuntimeMode;
 }
 
-export type PublicDataRuntimeMode = "beta" | "production";
+export type PublicDataRuntimeMode = "catalog" | "beta" | "production";
 
-type PublicDataInventoryBackend = PublicDataInventory | BetaPreviewInventory;
+type PublicDataInventoryBackend =
+  | PublicCatalogInventory
+  | PublicDataInventory
+  | BetaPreviewInventory;
 
 function resolveRuntimeMode(options: PublicDataToolOptions): PublicDataRuntimeMode {
   if (options.runtimeRelease !== undefined) {
@@ -27,10 +31,16 @@ function resolveRuntimeMode(options: PublicDataToolOptions): PublicDataRuntimeMo
     }
     return "production";
   }
-  const configured = options.mode ?? process.env.KOREA_PUBLIC_DATA_MODE ?? "beta";
-  if (configured === "beta" || configured === "production") return configured;
+  const configured = options.mode ?? process.env.KOREA_PUBLIC_DATA_MODE ?? "catalog";
+  if (
+    configured === "catalog" ||
+    configured === "beta" ||
+    configured === "production"
+  ) {
+    return configured;
+  }
   throw new Error(
-    "KOREA_PUBLIC_DATA_MODE must be either 'beta' or 'production'",
+    "KOREA_PUBLIC_DATA_MODE must be 'catalog', 'beta', or 'production'",
   );
 }
 
@@ -42,7 +52,8 @@ const RecordKindSchema = z.enum([
   "non_data",
 ]);
 
-const PUBLIC_BETA_ADVISORY = Object.freeze({
+const PUBLIC_CATALOG_ADVISORY = Object.freeze({
+  // Keep the public wire identifier stable for existing MCP clients.
   version: "PUBLIC_BETA_ADVISORY_V1",
   use_scope: "REFERENCE_ONLY",
   data_scope: "STATIC_METADATA_ONLY",
@@ -129,9 +140,9 @@ function result(value: unknown, rawInputs: string[] = []) {
     !Array.isArray(withoutInputEchoes)
       ? {
           ...(withoutInputEchoes as Record<string, unknown>),
-          advisory: PUBLIC_BETA_ADVISORY,
+          advisory: PUBLIC_CATALOG_ADVISORY,
         }
-      : { value: withoutInputEchoes, advisory: PUBLIC_BETA_ADVISORY };
+      : { value: withoutInputEchoes, advisory: PUBLIC_CATALOG_ADVISORY };
   return {
     content: [
       {
@@ -162,24 +173,44 @@ export function registerPublicDataTools(
 ): void {
   const runtimeMode = resolveRuntimeMode(options);
   let inventory: PublicDataInventoryBackend | null = null;
+  let inventoryPromise: Promise<PublicDataInventoryBackend> | null = null;
   let runtimeRelease: RuntimeLegalRelease | null = options.runtimeRelease ?? null;
 
-  const getInventory = (): PublicDataInventoryBackend => {
-    if (runtimeMode === "beta") {
-      if (inventory !== null) return inventory;
-      inventory = new BetaPreviewInventory();
-      return inventory;
+  const getInventory = async (): Promise<PublicDataInventoryBackend> => {
+    if (runtimeMode === "production") {
+      runtimeRelease ??= resolveVerifiedRuntimeLegalRelease();
+      runtimeRelease.assertUsable();
     }
-    runtimeRelease ??= resolveVerifiedRuntimeLegalRelease();
-    runtimeRelease.assertUsable();
     if (inventory !== null) return inventory;
-    inventory = new PublicDataInventory(runtimeRelease.search_index_path, {
-      expected_legal_gate_binding_sha256:
-        runtimeRelease.legal_gate_binding_sha256,
-      denylist_matcher: (target) =>
-        runtimeRelease!.isTargetSuppressed(target.target_type, target.target_id),
-    });
-    return inventory;
+    if (inventoryPromise !== null) return inventoryPromise;
+    inventoryPromise = (async () => {
+      if (runtimeMode === "catalog") {
+        return new PublicCatalogInventory();
+      }
+      if (runtimeMode === "beta") {
+        return new BetaPreviewInventory();
+      }
+      const { PublicDataInventory: ProductionInventory } = await import(
+        "./public-data-inventory.js"
+      );
+      const verifiedRelease = runtimeRelease;
+      if (verifiedRelease === null) {
+        throw new Error("verified production release is unavailable");
+      }
+      return new ProductionInventory(verifiedRelease.search_index_path, {
+        expected_legal_gate_binding_sha256:
+          verifiedRelease.legal_gate_binding_sha256,
+        denylist_matcher: (target) =>
+          verifiedRelease.isTargetSuppressed(target.target_type, target.target_id),
+      });
+    })();
+    try {
+      inventory = await inventoryPromise;
+      return inventory;
+    } catch (error) {
+      inventoryPromise = null;
+      throw error;
+    }
   };
 
   const readOnlyAnnotations = {
@@ -194,7 +225,7 @@ export function registerPublicDataTools(
     {
       title: "대한민국 공공데이터 소스 목록",
       description:
-        "현재 로컬 런타임에 포함된 정적 메타데이터 소스와 그 범위를 조회합니다. 베타 기본값은 공공데이터포털 링크를 담은 소수 예시이며 대한민국 전체 소스 수가 아닙니다. 외부 포털에는 접속하지 않습니다.",
+        "현재 로컬 런타임에 포함된 정적 메타데이터 소스와 기준일·행 수 범위를 조회합니다. 기본 카탈로그는 공공데이터포털 월간 CSV 전체 96,056행을 담지만 포털 표시 87,581행과 차이가 있어 대한민국 전체 총량으로 단정하지 않습니다. 외부 포털에는 접속하지 않습니다.",
       inputSchema: {
         query: z.string().max(200).optional(),
         authority_levels: z.array(z.string().min(1).max(40)).max(10).optional(),
@@ -213,7 +244,10 @@ export function registerPublicDataTools(
           ...(input.authority_levels ?? []),
           ...(input.review_states ?? []),
         ]);
-        return result(getInventory().listSources(input), input.query ? [input.query] : []);
+        return result(
+          (await getInventory()).listSources(input),
+          input.query ? [input.query] : [],
+        );
       } catch (error) {
         return errorResult("PUBLIC_DATA_SNAPSHOT_UNAVAILABLE", error);
       }
@@ -225,7 +259,7 @@ export function registerPublicDataTools(
     {
       title: "대한민국 공공데이터 메타데이터 검색",
       description:
-        "로컬 정적 메타데이터에서 이름·기관·공식 링크 후보를 검색합니다. 기본 베타의 라이선스 문구는 출처 표기일 뿐 이용 승인이나 법률 판단이 아니며, 실제 값과 외부 API를 조회하지 않습니다.",
+        "2026-06-30 기준 로컬 정적 목록에서 이름·기관·분류·형식·키워드와 공식 링크 후보를 검색합니다. 원자료 값이나 외부 API를 조회하지 않으며 이용허락 표시는 공식 페이지 재확인을 위한 출처 메타데이터입니다.",
       inputSchema: {
         query: z.string().max(500).default(""),
         regions: z.array(z.string().min(1).max(80)).max(20).optional(),
@@ -258,7 +292,7 @@ export function registerPublicDataTools(
           ...(input.statuses ?? []),
         ]);
         return result(
-          getInventory().searchDatasets({
+          (await getInventory()).searchDatasets({
             ...input,
             record_kinds: input.record_kinds as PublicDataRecordKind[] | undefined,
           }),
@@ -275,7 +309,7 @@ export function registerPublicDataTools(
     {
       title: "공공데이터셋 상세와 연결 레코드",
       description:
-        "검색 결과 ID로 공개 가능한 정적 메타데이터와 공식 링크를 조회합니다. 베타에서는 필드·결합 키·현재 제공 여부가 미검증일 수 있으므로 응답의 blocker와 불확실성을 함께 확인해야 합니다.",
+        "검색 결과 ID로 데이터 종류·기관·분류·형식·갱신주기·키워드·공식 링크를 조회합니다. 원자료 설명·필드·연락처·실제 값과 결합 키는 포함하지 않습니다.",
       inputSchema: {
         dataset_id: z.string().min(1).max(1_000),
       },
@@ -284,7 +318,7 @@ export function registerPublicDataTools(
     async ({ dataset_id }) => {
       try {
         assertNoSensitiveInput([dataset_id]);
-        const details = getInventory().getDatasetDetails(dataset_id);
+        const details = (await getInventory()).getDatasetDetails(dataset_id);
         if (details === null) {
           return errorResult(
             "UNKNOWN_PUBLIC_DATASET_ID",
@@ -303,7 +337,7 @@ export function registerPublicDataTools(
     {
       title: "공공데이터 조합 추천",
       description:
-        "만들고 싶은 서비스·분석을 데이터 요구로 나눠 정적 메타데이터 후보와 공식 확인 링크를 제안합니다. 베타 후보는 참고용이며 실제 취득·결합 가능성·적법성을 보증하지 않습니다.",
+        "만들고 싶은 서비스·분석을 데이터 요구로 나눠 전체 정적 목록에서 관련 공공데이터 종류·기관·공식 확인 링크를 제안합니다. 실제 취득·가공·결합은 공식 페이지를 확인한 뒤 사용자 제품에서 수행합니다.",
       inputSchema: {
         goal: z.string().min(2).max(1_000),
         data_needs: z.array(z.string().min(1).max(200)).max(12).optional(),
@@ -319,7 +353,10 @@ export function registerPublicDataTools(
           ...(input.data_needs ?? []),
           ...(input.regions ?? []),
         ]);
-        return result(getInventory().recommendCombination(input), [input.goal]);
+        return result(
+          (await getInventory()).recommendCombination(input),
+          [input.goal],
+        );
       } catch (error) {
         return errorResult("PUBLIC_DATA_RECOMMENDATION_FAILED", error);
       }
@@ -331,7 +368,7 @@ export function registerPublicDataTools(
     {
       title: "공공데이터 서비스·제품 설계",
       description:
-        "정적 메타데이터 후보를 바탕으로 제품 구성·데이터 흐름·확인 절차·예상 결과물의 참고 설계안을 만듭니다. 실제 데이터 값을 조회하거나 구현 성공·최신성·법률 적합성을 보증하지 않습니다.",
+        "정적 목록의 데이터 종류와 공식 제공처를 바탕으로 제품 구성·데이터 흐름·확인 절차·예상 결과물의 참고 설계안을 만듭니다. 실제 데이터는 조회하지 않습니다.",
       inputSchema: {
         goal: z.string().min(2).max(1_000),
         data_needs: z.array(z.string().min(1).max(200)).max(12).optional(),
@@ -349,7 +386,7 @@ export function registerPublicDataTools(
           ...(input.regions ?? []),
           ...(input.desired_outputs ?? []),
         ]);
-        return result(getInventory().designProduct(input), [input.goal]);
+        return result((await getInventory()).designProduct(input), [input.goal]);
       } catch (error) {
         return errorResult("PUBLIC_DATA_PRODUCT_DESIGN_FAILED", error);
       }
@@ -361,7 +398,7 @@ export function registerPublicDataTools(
     {
       title: "공공데이터 조합 가능성 검사",
       description:
-        "선택한 후보의 ID·지역·메타데이터상 결합 키·인증·라이선스 blocker를 점검합니다. 베타에서는 검증된 스키마와 결합 키가 없어 보수적으로 PARTIAL이 될 수 있으며, 원자료 이용 허가나 법률 적합성 판정이 아닙니다.",
+        "선택한 카탈로그 ID가 존재하는지 확인하고 실제 스키마·지역·인증·결합 키를 공식 페이지에서 추가 확인해야 하는 항목을 정리합니다. 원자료를 호출하거나 결합하지 않습니다.",
       inputSchema: {
         dataset_ids: z.array(z.string().min(1).max(1_000)).min(1).max(20),
         regions: z.array(z.string().min(1).max(80)).max(20).optional(),
@@ -374,7 +411,7 @@ export function registerPublicDataTools(
           ...input.dataset_ids,
           ...(input.regions ?? []),
         ]);
-        return result(getInventory().checkFeasibility(input));
+        return result((await getInventory()).checkFeasibility(input));
       } catch (error) {
         return errorResult("PUBLIC_DATA_FEASIBILITY_FAILED", error);
       }
@@ -386,13 +423,13 @@ export function registerPublicDataTools(
     {
       title: "공공데이터 인벤토리 커버리지 상태",
       description:
-        "현재 런타임 채널, 기준일, 예시 레코드 수, blocker와 메타데이터 공백을 반환합니다. 이 숫자는 현재 로컬 카탈로그 범위일 뿐 대한민국 전체 공공데이터 총량이 아닙니다.",
+        "현재 런타임 채널, 기준일, CSV 파싱 행 수, 포털 표시 행 수와 그 차이, 유형별 수를 반환합니다. 이 숫자는 정적 스냅샷 범위이며 대한민국 전체 공공데이터의 현재 총량이 아닙니다.",
       inputSchema: {},
       annotations: readOnlyAnnotations,
     },
     async () => {
       try {
-        const loaded = getInventory();
+        const loaded = await getInventory();
         return result({
           available: true,
           readonly: true,

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-latest.schema.json",
+  "manifest_version": "0.3",
+  "name": "korea-public-data-catalog",
+  "display_name": "Korea Public Data Catalog",
+  "version": "0.3.0-beta.1",
+  "description": "대한민국 공공데이터포털의 정적 메타데이터를 검색하고 필요한 데이터 조합을 설계하는 읽기 전용 MCP",
+  "long_description": "2026-06-30 공공데이터포털 목록 CSV에서 엄격하게 파싱한 96,056개 목록 행을 로컬에서 검색합니다. 이 수치는 대한민국 전체 공공데이터 총량이 아니며, 원천 상세 페이지의 표시값 87,581개와 8,475개 차이가 있습니다. 서버는 실제 데이터나 API를 조회하지 않고 데이터 이름, 제공기관, 분류, 형식, 공식 링크 등을 참고용 후보로 안내합니다.",
+  "author": {
+    "name": "obundh",
+    "url": "https://github.com/obundh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/obundh/korea-public-data-catalog-mcp.git"
+  },
+  "homepage": "https://github.com/obundh/korea-public-data-catalog-mcp",
+  "documentation": "https://github.com/obundh/korea-public-data-catalog-mcp/blob/main/docs/CLAUDE-SETUP.md",
+  "support": "https://github.com/obundh/korea-public-data-catalog-mcp/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "KOREA_PUBLIC_DATA_MODE": "catalog"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_inventory_coverage_status",
+      "description": "현재 정적 카탈로그의 기준일, 수록 범위와 건수 차이를 확인합니다."
+    },
+    {
+      "name": "list_public_data_sources",
+      "description": "현재 로컬 카탈로그에 포함된 공식 출처와 범위를 보여줍니다."
+    },
+    {
+      "name": "search_public_datasets",
+      "description": "주제, 지역, 기관, 분류, 형식으로 공공데이터 메타데이터 후보를 검색합니다."
+    },
+    {
+      "name": "get_public_dataset_details",
+      "description": "선택한 카탈로그 후보의 출처, 제공기관, 공식 링크와 주의점을 보여줍니다."
+    },
+    {
+      "name": "recommend_data_combination",
+      "description": "만들고 싶은 서비스에 필요한 공공데이터 종류와 조합 순서를 제안합니다."
+    },
+    {
+      "name": "design_public_data_product",
+      "description": "메타데이터 후보를 바탕으로 제품 구성, 데이터 흐름과 확인 절차를 설계합니다."
+    },
+    {
+      "name": "check_combination_feasibility",
+      "description": "선택한 후보들의 스키마, 결합 키와 이용조건을 추가로 확인해야 하는지 점검합니다."
+    }
+  ],
+  "tools_generated": false,
+  "keywords": [
+    "Korea",
+    "public data",
+    "metadata",
+    "data.go.kr",
+    "routing",
+    "read-only"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/obundh/korea-public-data-catalog-mcp/blob/main/PRIVACY.md"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
