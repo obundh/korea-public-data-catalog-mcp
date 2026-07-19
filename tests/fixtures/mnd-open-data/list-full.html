@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<body>
+  <div class="total"><span>2건, </span><span class="txt_blue">1/1 페이지</span></div>
+  <table summary="Dataset 목록">
+    <caption>Dataset 목록</caption>
+    <thead><tr>
+      <th>공공정보</th><th>서비스</th><th>서비스유형</th>
+      <th>기관/분류</th><th>최종<br>수정일</th><th>조회수</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td title="예제 공공정보">예제 공정보</td>
+        <td title="예제 서비스">
+          <a class="Title" onclick="javascript:dataSetView('OA-100','S');return false;">1. 예제 서비스</a>
+          <span class="tag">[설명]예제 설명</span>
+        </td>
+        <td>
+          <a onclick="javascript:dataSetView('OA-100','S');return false;"><img alt="Sheet"></a>
+          <a onclick="javascript:dataSetView('OA-100','A');return false;"><img alt="OpenAPI"></a>
+        </td>
+        <td><div>육군</div><div>/국방</div></td><td>2026.07.19</td><td>1,234</td>
+      </tr>
+      <tr>
+        <td title="파일 공공정보">파일 공정보</td>
+        <td title="파일 서비스">
+          <a class="Title" onclick="javascript:dataSetView('OA-200','F');return false;">2. 파일 서비스</a>
+          <span class="tag">[설명]파일 설명</span>
+        </td>
+        <td><a onclick="javascript:dataSetView('OA-200','F');return false;"><img alt="File"></a></td>
+        <td><div>국방부</div><div>/국방</div></td><td>2026.07.18</td><td>12</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

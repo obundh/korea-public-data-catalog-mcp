@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head><title>기상청 API허브</title></head>
+<body>
+<script>
+const apiList = [{"seqApi":1086,"nmApi":"에너지","dscApi":null,"dvApiGrphc":null}];
+apiSubList = [{"seqApi":1086,"nmApi":"태양광","dscApi":null,"dataTab":"sub1"}];
+const seqApi = 1085;
+let seqApiSub = 1086;
+</script>
+<div class="contents">
+  <h2>산업특화</h2>
+  <input id="seqApi" name="seqApi" value="1085">
+  <p class="tit-cont01">산업분야에서 필요로하는 데이터를 묶음으로 제공합니다.</p>
+  <div class="tab_list type"><ul>
+    <li class="active" onclick="onClickShowSubMenu('sub1')"><a>에너지</a>
+      <ul><li class="sub-cell" data-tab="sub1" onclick="onClickSubLink('sub1', 0)">태양광</li></ul>
+    </li>
+  </ul></div>
+  <h3>1. 지상관측데이터 일통계 조회서비스</h3>
+  <p class="tit-cont02">태양광 산업 지원용 공개 API 문서입니다.</p>
+  <h4 class="mt40 flex-beetwen"><span><button>API 활용신청</button></span>
+    <!-- <span><button onclick="onClickGenerateUrl(1099)">URL 발행</button></span> -->
+  </h4>
+  <h5>생성 URL</h5>
+  <p><a class="url-link" href="https://apihub.kma.go.kr/api/typ01/url/sun_sfc_day.php?authKey=public-looking-secret">https://apihub.kma.go.kr/api/typ01/url/sun_sfc_day.php?authKey={인증키입력}</a></p>
+  <h4>요청인자</h4>
+  <div class="Tbl-wrap"><table class="Tbl">
+    <caption>데이터 기본 정보</caption><thead><tr><th>인자명</th><th>입력</th><th>의미</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>stn</td><td></td><td>지점번호</td><td>없으면 전체지점</td></tr>
+      <tr><td>authKey</td><td></td><td>인증키</td><td>발급된 API 인증키</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</body>
+</html>

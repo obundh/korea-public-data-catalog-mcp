@@ -1,0 +1,40 @@
+name: 버그 신고
+description: 재현 가능한 MCP 동작 오류를 알려 주세요.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        주민등록번호, API 키, 토큰, 비밀번호, 개인 연락처 또는 원자료 행을 붙여 넣지 마세요.
+        민감한 보안·개인정보 문제는 Security 탭의 비공개 취약점 신고를 사용해 주세요.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제
+      description: 기대한 동작과 실제 동작을 비식별 정보만으로 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 방법
+      description: 실행 명령, 사용한 도구 이름, 비밀값을 제거한 입력을 적어 주세요.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전
+      placeholder: v0.2.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: live-data-understanding
+    attributes:
+      label: 정적 메타데이터 범위 확인
+      options:
+        - 실제 데이터나 실시간 API를 조회하지 않는다는 점을 확인했습니다.
+    validations:
+      required: true

@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-inventory",
+    "declaration": false,
+    "sourceMap": false,
+    "noEmit": true
+  },
+  "include": [
+    "scripts/inventory/**/*.ts"
+  ],
+  "exclude": [
+    "scripts/inventory/export-source-mcp-backlog.ts"
+  ]
+}

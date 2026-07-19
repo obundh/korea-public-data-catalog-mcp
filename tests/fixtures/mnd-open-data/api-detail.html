@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<body>
+  <form>
+    <input type="hidden" name="infId" value="OA-100">
+    <input type="hidden" name="dsId" value="TB_MND_EXAMPLE">
+    <input type="hidden" name="infNm" value="예제 서비스">
+    <input type="hidden" name="dtNm" value="예제 공공정보">
+    <input type="hidden" name="userId" value="private-user">
+  </form>
+  <table summary="메타정보 리스트">
+    <caption>메타정보 리스트</caption>
+    <tr><th>분류체계</th><td>국방&gt;국방사무</td><th>원본시스템</th><td>예제시스템</td></tr>
+    <tr><th>키워드</th><td>예제,테스트</td><th>저작권자명</th><td>홍길동</td></tr>
+    <tr><th>제공기관</th><td>육군</td><th>저작권자연락처</th><td>010-1111-2222</td></tr>
+    <tr><th>제공부서</th><td>예제부서</td><th>제3자 권리 포함</th><td>없음</td></tr>
+    <tr><th>담당자명</th><td>김담당</td><th>파일유형</th><td>File</td></tr>
+    <tr><th>담당자연락처</th><td>02-123-4567</td><th>업데이트 주기</th><td>매일</td></tr>
+    <tr><th>생성기준일</th><td>2020.01.01</td><th>데이터 기준일</th><td>2026.07.19</td></tr>
+    <tr><th>DATA등록일</th><td>2020.01.02</td></tr>
+    <tr><th>공공저작물-<br>공공누리 유형</th><td colspan="3"><strong>제1유형(출처표시)</strong></td></tr>
+    <tr><th>설명</th><td colspan="3">예제 API 설명</td></tr>
+  </table>
+  <div class="openLine toppd"><strong>요청주소</strong><br>http://openapi.mnd.go.kr</div>
+  <div class="openLine">
+    <table summary="요청인자리스트">
+      <caption>요청인자리스트</caption>
+      <thead><tr><th>변수명</th><th>타입</th><th>변수설명</th><th>값설명</th></tr></thead>
+      <tbody>
+        <tr><td>KEY</td><td>STRING(필수)</td><td>인증키</td><td>OpenAPI에서 발급된 인증키</td></tr>
+        <tr><td>TYPE</td><td>STRING(필수)</td><td>요청파일 타입</td><td>xml, json</td></tr>
+        <tr><td>SERVICE</td><td>STRING(필수)</td><td>서비스명</td><td>DS_TB_MND_EXAMPLE</td></tr>
+        <tr><td>START_INDEX</td><td>INTEGER(필수)</td><td>요청시작위치</td><td>정수 입력</td></tr>
+        <tr><td>END_INDEX</td><td>INTEGER(필수)</td><td>요청종료위치</td><td>정수 입력</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="openLine">
+    <a href="https://openapi.mnd.go.kr/public-looking-secret/json/DS_TB_MND_EXAMPLE/1/5/">샘플</a>
+    <iframe src="https://openapi.mnd.go.kr/sample/json/DS_TB_MND_EXAMPLE/1/5/"></iframe>
+  </div>
+  <div class="openLine">
+    <table summary="출력 값 리스트">
+      <caption>출력 값 리스트</caption>
+      <thead><tr><th>No</th><th>출력명</th><th>출력 설명</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>unit_cd</td><td>부대 코드</td></tr>
+        <tr><td>2</td><td>base_date</td><td>기준 날짜</td></tr>
+        <tr><td>3</td><td>address</td><td>주소</td></tr>
+        <tr><td>4</td><td>lat</td><td>위도</td></tr>
+        <tr><td>5</td><td>lon</td><td>경도</td></tr>
+        <tr><td>6</td><td>value</td><td>값</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

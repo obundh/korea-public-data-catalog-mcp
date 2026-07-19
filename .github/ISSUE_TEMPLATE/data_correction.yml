@@ -1,0 +1,31 @@
+name: 메타데이터 정정
+description: 베타 카탈로그의 데이터명·기관·공식 URL 정정을 제안합니다.
+title: "[Data correction] "
+labels:
+  - data-correction
+body:
+  - type: markdown
+    attributes:
+      value: |
+        공개된 공식 페이지 링크만 사용해 주세요. 개인정보, API 키, 원자료 파일은 첨부하지 마세요.
+  - type: input
+    id: dataset-id
+    attributes:
+      label: 베타 데이터 ID
+      placeholder: beta-data-go-15047085
+    validations:
+      required: true
+  - type: input
+    id: official-url
+    attributes:
+      label: 근거가 되는 공식 URL
+      placeholder: https://www.data.go.kr/data/...
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 정정 내용
+      description: 현재 표시와 바꿔야 할 내용을 간단히 적어 주세요.
+    validations:
+      required: true

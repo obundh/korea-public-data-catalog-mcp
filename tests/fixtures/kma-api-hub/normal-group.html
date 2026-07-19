@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head><title>기상청 API허브</title></head>
+<body>
+<script>
+const apiList = [{"seqApi":238,"nmApi":"종관기상관측(ASOS)","dscApi":null,"dvApiGrphc":null}];
+</script>
+<div class="contents">
+  <h2>지상관측</h2>
+  <input id="seqApi" name="seqApi" value="2">
+  <p class="tit-cont01">지상 관측자료를 제공합니다.</p>
+  <div class="tab_list type"><ul>
+    <li class="active" onclick="location.href='/apiList.do?seqApi=2&amp;seqApiSub=238'"><a>종관기상관측(ASOS)</a></li>
+  </ul></div>
+  <div class="Tbl-wrap"><table class="Tbl">
+    <caption>api 상세</caption><tbody>
+      <tr><th>보유기간</th><td>1904년 4월 ~ 현재</td></tr>
+      <tr><th>생산주기</th><td>시간, 일, 월</td></tr>
+    </tbody>
+  </table></div>
+  <h3>1. 지상 관측자료 조회</h3>
+  <p class="tit-cont02">종관기상관측 자료 조회 변형입니다.</p>
+  <h4 class="mt40 flex-beetwen">1.1 시간자료
+    <span><button>API 활용신청</button></span>
+    <!-- <span><button onclick="onClickGenerateUrl(418)">URL 발행</button></span> -->
+  </h4>
+  <p><a class="url-link" href="https://apihub.kma.go.kr/api/typ01/url/kma_sfctm2.php?tm=example&amp;authKey=public-looking-secret">https://apihub.kma.go.kr/api/typ01/url/kma_sfctm2.php?tm=202211300900&amp;authKey={인증키입력}</a></p>
+  <h4 class="mt40 flex-beetwen">1.2 기간자료
+    <span><button>API 활용신청</button></span>
+    <!-- <span><button onclick="onClickGenerateUrl(418)">URL 발행</button></span> -->
+  </h4>
+  <p><a class="url-link" href="https://apihub.kma.go.kr/api/typ01/url/kma_sfctm2.php?tm1=example&amp;tm2=example&amp;authKey=public-looking-secret">https://apihub.kma.go.kr/api/typ01/url/kma_sfctm2.php?tm1=202211300900&amp;tm2=202211301000&amp;authKey={인증키입력}</a></p>
+  <h5>요청인자</h5>
+  <div class="Tbl-wrap"><table class="Tbl">
+    <caption>데이터 기본 정보</caption><thead><tr><th>인자명</th><th>의미</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>tm1</td><td>시작시각</td><td>조회 시작시각</td></tr>
+      <tr><td>tm2</td><td>종료시각</td><td>조회 종료시각</td></tr>
+      <tr><td>authKey</td><td>인증키</td><td>발급된 API 인증키</td></tr>
+    </tbody>
+  </table></div>
+  <h5>출력결과</h5>
+  <div class="Tbl-wrap"><table class="Tbl">
+    <caption>출력결과</caption><thead><tr><th>변수명</th><th>의미(단위)</th><th>변수명</th><th>의미(단위)</th></tr></thead>
+    <tbody><tr><td>TM</td><td>관측시각</td><td>STN</td><td>지점번호</td></tr></tbody>
+  </table></div>
+</div>
+</body>
+</html>

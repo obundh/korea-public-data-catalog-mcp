@@ -1,0 +1,1819 @@
+{
+  "catalog_version": "0.3.0-draft",
+  "updated_at": "2026-07-19",
+  "entries": [
+    {
+      "id": "ai-hub-source",
+      "display_name": "AI Hub 공공데이터 소스 MCP",
+      "summary": "AI Hub의 공식 AI 학습데이터 카탈로그와 검증된 파일 목록을 검색하는 로컬 실험 소스 MCP",
+      "domains": ["AI Hub", "인공지능", "AI 학습데이터", "이미지 데이터", "음성 데이터", "텍스트 데이터", "멀티모달"],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "로컬 빌드 진입점과 stdio MCP handshake, AI Hub 공식 화면·shell·AJAX 실호출을 검증한 experimental 엔트리입니다. 배포 패키지는 아닙니다."
+      },
+      "capabilities": [
+        {
+          "id": "ai_hub_dataset_discovery",
+          "summary": "AI Hub 주·외부 카탈로그 검색과 shell·AJAX 교차검증 파일 상세 조회",
+          "intents": ["AI 학습데이터 찾기", "이미지·음성·텍스트 학습데이터 찾기", "AI Hub 데이터셋과 파일 구성 확인"],
+          "keywords": ["AI Hub", "AI 학습데이터", "인공지능 학습 데이터", "이미지 데이터", "음성 데이터", "텍스트 데이터", "한국어 말뭉치", "멀티모달 데이터", "라벨링 데이터"],
+          "example_queries": ["AI Hub에서 한국어 음성 학습데이터를 찾아줘", "이미지와 텍스트가 함께 있는 멀티모달 데이터셋을 찾아줘"],
+          "planned_tool_names": ["search_datasets", "get_dataset_details", "get_operation_schema", "get_credential_requirements"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        },
+        {
+          "id": "ai_hub_approved_small_file_request",
+          "summary": "사용자 승인을 받은 AI Hub 단일 소형 파일의 제한된 요청",
+          "intents": ["승인한 AI Hub 파일 요청", "AI Hub fileSn으로 소형 파일 받기"],
+          "keywords": ["AI Hub 다운로드", "승인 데이터셋 파일", "fileSn", "소형 학습데이터 파일"],
+          "example_queries": ["승인받은 AI Hub 데이터셋의 이 작은 fileSn 파일을 요청해줘"],
+          "planned_tool_names": ["call_api"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "과학기술정보통신부·한국지능정보사회진흥원 AI Hub",
+          "dataset_name": "AI Hub 데이터셋",
+          "portal_url": "https://www.aihub.or.kr/aihubdata/data/list.do?currMenu=115&topMenu=100",
+          "api_id": null,
+          "capability_ids": ["ai_hub_dataset_discovery"],
+          "verified": true
+        },
+        {
+          "provider": "과학기술정보통신부·한국지능정보사회진흥원 AI Hub",
+          "dataset_name": "AI Hub 외부 데이터셋",
+          "portal_url": "https://www.aihub.or.kr/aihubdata/extrldata/list.do?currMenu=118&topMenu=100",
+          "api_id": null,
+          "capability_ids": ["ai_hub_dataset_discovery"],
+          "verified": true
+        },
+        {
+          "provider": "한국지능정보사회진흥원 AI Hub aihubshell",
+          "dataset_name": "AI Hub 공개 데이터셋·패키지 파일 목록",
+          "portal_url": "https://www.aihub.or.kr/devsport/apishell/list.do?currMenu=403&topMenu=100",
+          "api_id": null,
+          "capability_ids": ["ai_hub_dataset_discovery", "ai_hub_approved_small_file_request"],
+          "verified": true
+        }
+      ],
+      "credentials": [
+        {
+          "id": "aihub-api-key",
+          "provider": "AI Hub",
+          "env_var": "AIHUB_API_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://www.aihub.or.kr/devsport/apishell/list.do?currMenu=403&topMenu=100",
+          "grant_urls": ["https://www.aihub.or.kr/aihubdata/data/list.do?currMenu=115&topMenu=100"],
+          "required_for": ["ai_hub_approved_small_file_request"],
+          "notes": ["공개 검색·상세 조회에는 키가 필요하지 않습니다.", "파일 요청은 사용자 계정의 데이터셋 승인과 AIHUB_ALLOW_SMALL_DOWNLOADS=true, 호출별 확인이 추가로 필요합니다."]
+        }
+      ],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "ai-hub"],
+        "source_id": "ai-hub",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "공식 화면에는 있지만 aihubshell 파일트리가 없는 데이터셋은 검색만 가능하고 파일 상세·요청은 지원하지 않습니다.",
+        "다운로드는 기본 비활성화되어 있고 exact 크기가 5 MiB 이하인 승인된 단일 파일만 허용합니다.",
+        "실제 사용자 승인 키를 이용한 다운로드 성공 응답은 아직 검증하지 않았습니다."
+      ]
+    },
+    {
+      "id": "ecos-source",
+      "display_name": "한국은행 ECOS 경제통계 소스 MCP",
+      "summary": "한국은행 ECOS 공식 통계표·항목을 검색하고 사용자 키로 시계열을 조회하는 로컬 실험 소스 MCP",
+      "domains": ["경제통계", "한국은행", "ECOS", "금리", "환율", "물가", "통화", "국민계정"],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "공식 sample 카탈로그 834개 통계표의 완전 페이지 순회와 항목 상세, 로컬 stdio 계약을 검증한 experimental 엔트리입니다. 사용자 개인 키를 이용한 실제 시계열 성공 응답은 아직 검증하지 않았습니다."
+      },
+      "capabilities": [
+        {
+          "id": "ecos_statistical_catalog",
+          "summary": "ECOS 통계표·분류 노드와 표별 항목·주기·수록기간 검색",
+          "intents": ["경제통계표 찾기", "ECOS 통계 항목 확인", "금리·환율·물가·통화·GDP 통계 찾기"],
+          "keywords": ["ECOS", "한국은행", "경제통계", "기준금리", "금리", "환율", "소비자물가", "물가", "통화량", "본원통화", "GDP", "국내총생산", "국민계정", "국제수지"],
+          "example_queries": ["ECOS에서 기준금리 통계표를 찾아줘", "한국은행 GDP 월별 또는 분기별 항목이 있는지 확인해줘"],
+          "planned_tool_names": ["search_datasets", "get_dataset_details", "get_operation_schema", "get_credential_requirements"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        },
+        {
+          "id": "ecos_statistic_search",
+          "summary": "검증된 ECOS 통계표·주기·1~4개 항목 차원의 시계열 조회",
+          "intents": ["ECOS 시계열 조회", "한국은행 경제지표 기간 조회", "금리·환율·물가 추이 조회"],
+          "keywords": ["ECOS 시계열", "시계열 조회", "기준금리 시계열", "환율 시계열", "물가 시계열", "ECOS 키", "내 ECOS 키", "경제지표 추이", "기간별 금리", "기간별 환율", "기간별 물가", "통계 조회"],
+          "example_queries": ["내 ECOS 키로 2020년부터 기준금리 시계열을 조회해줘"],
+          "planned_tool_names": ["call_api"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "한국은행",
+          "dataset_name": "ECOS 통계표 및 통계항목 목록",
+          "portal_url": "https://ecos.bok.or.kr/api/",
+          "api_id": null,
+          "capability_ids": ["ecos_statistical_catalog"],
+          "verified": true
+        },
+        {
+          "provider": "한국은행",
+          "dataset_name": "ECOS StatisticSearch",
+          "portal_url": "https://ecos.bok.or.kr/api/",
+          "api_id": null,
+          "capability_ids": ["ecos_statistic_search"],
+          "verified": true
+        }
+      ],
+      "credentials": [
+        {
+          "id": "ecos-api-key",
+          "provider": "한국은행 ECOS",
+          "env_var": "ECOS_API_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://ecos.bok.or.kr/api/",
+          "grant_urls": ["https://ecos.bok.or.kr/api/"],
+          "required_for": ["ecos_statistic_search"],
+          "notes": ["통계표·항목 검색에는 키가 필요하지 않습니다.", "시계열 호출은 사용자 환경변수의 키를 ECOS가 요구하는 고정 경로 자리에만 주입합니다."]
+        }
+      ],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "ecos"],
+        "source_id": "ecos",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "카탈로그 검색은 ECOS 공식 sample 접근을 10행 단위로 전수 페이지 순회하며, 실제 시계열 조회에는 사용자 ECOS_API_KEY가 필요합니다.",
+        "사용자 개인 키를 이용한 StatisticSearch 성공 응답은 아직 검증하지 않았습니다.",
+        "ECOS inventory의 개인 키 기반 전체 항목 census는 아직 CONVERGED가 아니므로 stable로 표시하지 않습니다."
+      ]
+    },
+    {
+      "id": "open-dart-source",
+      "display_name": "금융감독원 Open DART 소스 MCP",
+      "summary": "Open DART 공식 85개 API 기능과 167개 JSON·XML·ZIP 접근점을 검색하고 사용자 키로 호출하는 로컬 실험 소스 MCP",
+      "domains": ["Open DART", "DART", "기업공시", "금융감독원", "재무제표", "정기보고서", "지분공시", "증권신고서"],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "공식 개발가이드의 85개 기능과 167개 접근점(JSON 82·XML 82·ZIP 3)을 전수 생성·대조하고 로컬 stdio 계약과 잘못된 키의 공식 오류 응답을 검증했습니다. 사용자 개인 키의 성공 응답은 아직 검증하지 않았습니다."
+      },
+      "capabilities": [
+        {
+          "id": "open_dart_api_catalog",
+          "summary": "Open DART 85개 공식 API 기능·요청 필드·응답 필드·167개 접근점 검색",
+          "intents": ["Open DART API 찾기", "DART 개발가이드 검색", "기업공시 API 계약 확인"],
+          "keywords": ["Open DART API", "DART API", "오픈다트", "DART 개발가이드", "공시 API 찾기", "공시 API 목록", "API 요청 필드", "API 응답 필드"],
+          "example_queries": ["Open DART에서 재무제표를 조회할 수 있는 API를 찾아줘", "DART 공시검색 API의 요청 필드와 XML 접근점을 보여줘"],
+          "planned_tool_names": ["search_datasets", "get_dataset_details", "get_operation_schema", "get_credential_requirements"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        },
+        {
+          "id": "open_dart_disclosure_query",
+          "summary": "사용자 DART_API_KEY로 기업개황·공시·재무·지분·주요사항·증권신고서 API 호출",
+          "intents": ["기업 공시 조회", "회사 재무제표 조회", "DART 기업개황 조회", "지분공시 조회"],
+          "keywords": ["기업공시", "공시검색", "삼성전자 공시", "DART 공시", "기업개황", "재무제표", "재무정보", "정기보고서", "주요주주", "대량보유", "지분공시", "주요사항보고서", "증권신고서", "사업보고서"],
+          "example_queries": ["내 DART 키로 삼성전자 최근 공시를 조회해줘", "이 회사의 사업보고서 재무제표와 주요주주 정보를 찾아줘"],
+          "planned_tool_names": ["call_api"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": "2015"
+          }
+        },
+        {
+          "id": "open_dart_exact_download",
+          "summary": "명시적 opt-in과 호출별 확인 후 Open DART 공시·XBRL·회사 고유번호 ZIP 요청",
+          "intents": ["DART 공시 원본파일 요청", "XBRL 원본파일 요청", "DART 회사 고유번호 파일 요청"],
+          "keywords": ["DART 원본파일", "공시서류 원본", "XBRL 원본", "고유번호 ZIP", "corpCode", "document.xml", "fnlttXbrl"],
+          "example_queries": ["내 DART 키로 이 접수번호의 공시서류 원본 ZIP을 요청해줘"],
+          "planned_tool_names": ["call_api"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "금융감독원 Open DART",
+          "dataset_name": "Open DART 개발가이드 API 기능·접근점",
+          "portal_url": "https://opendart.fss.or.kr/guide/main.do",
+          "api_id": null,
+          "capability_ids": ["open_dart_api_catalog", "open_dart_disclosure_query", "open_dart_exact_download"],
+          "verified": true
+        }
+      ],
+      "credentials": [
+        {
+          "id": "dart-api-key",
+          "provider": "금융감독원 Open DART",
+          "env_var": "DART_API_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://opendart.fss.or.kr/guide/main.do",
+          "grant_urls": [],
+          "required_for": ["open_dart_disclosure_query", "open_dart_exact_download"],
+          "notes": ["85개 API 계약 검색에는 키가 필요하지 않습니다.", "실제 API 호출은 실행 프로세스의 40자리 DART_API_KEY를 고정 crtfc_key 쿼리에만 주입합니다.", "ZIP 3개 접근점은 DART_ALLOW_DOWNLOADS=true와 호출별 confirm_download=true가 추가로 필요합니다."]
+        }
+      ],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "open-dart"],
+        "source_id": "open-dart",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "85개 기능과 167개 접근점은 2026-07-18 공식 개발가이드 census의 결정적 계약 해시로 고정했으며, 공식 수가 바뀌면 생성기가 조용히 일부만 반영하지 않고 재감사를 요구합니다.",
+        "사용자 개인 DART_API_KEY를 이용한 성공 응답은 아직 검증하지 않았습니다.",
+        "공통 런타임은 응답을 16 MiB로 제한하므로 그보다 큰 원본 ZIP은 현재 지원하지 않습니다."
+      ]
+    },
+    {
+      "id": "data-go-kr-catalog-source",
+      "display_name": "공공데이터포털 실시간 카탈로그 소스 MCP",
+      "summary": "공공데이터포털의 파일·오픈API·표준·연계 데이터셋 목록을 키 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "공공데이터포털",
+        "data.go.kr",
+        "공공데이터 카탈로그",
+        "공공데이터 목록",
+        "파일데이터",
+        "오픈 API 목록",
+        "표준데이터",
+        "연계데이터"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "converged registry의 99,464개 TYPE:id 목록과 2026-07-19 공식 첫 페이지 4종 보고 총계(FILE 83,463·API 11,931·STD 300·LINKED 3,770)가 일치함을 읽기 전용으로 확인하고, bounded cursor와 로컬 stdio 계약을 검증했습니다."
+      },
+      "capabilities": [
+        {
+          "id": "data_go_kr_catalog_discovery",
+          "summary": "공공데이터포털 FILE·API·STD·LINKED 네 목록의 검색·cursor 순회와 공식 landing page 확인",
+          "intents": [
+            "공공데이터포털 데이터셋 찾기",
+            "data.go.kr 카탈로그 검색",
+            "공공데이터 파일·API·표준·연계 목록 찾기"
+          ],
+          "keywords": [
+            "공공데이터포털",
+            "data.go.kr",
+            "공공데이터 카탈로그",
+            "공공데이터 목록",
+            "공공데이터 API",
+            "공공데이터셋 검색",
+            "파일데이터 목록",
+            "오픈 API 목록",
+            "표준데이터 목록",
+            "연계데이터 목록"
+          ],
+          "example_queries": [
+            "공공데이터포털에서 주차장 데이터셋을 찾아줘",
+            "data.go.kr의 파일·오픈API·표준·연계 목록을 검색해줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "행정안전부·한국지능정보사회진흥원 공공데이터포털",
+          "dataset_name": "공공데이터포털 FILE·API·STD·LINKED 공개 목록",
+          "portal_url": "https://www.data.go.kr/tcs/dss/selectDataSetList.do",
+          "api_id": null,
+          "capability_ids": [
+            "data_go_kr_catalog_discovery"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "data-go-kr-live-catalog"
+        ],
+        "source_id": "data-go-kr-live-catalog",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "이 MCP는 공공데이터포털의 공개 카탈로그와 landing page만 읽으며 개별 원천 API 호출·활용신청·다운로드를 대행하지 않습니다.",
+        "검색마다 네 유형의 첫 페이지 보고 총계를 먼저 고정하고 필요한 페이지만 읽지만, 총계가 그대로인 순간적 행 순서 변경까지 원자적 snapshot으로 보장하지는 않습니다.",
+        "상세 조회는 exact landing URL·화면 표지와 공개 OG 기본 메타만 검증하며 유형별 상세 스키마 전체를 파싱하지 않습니다."
+      ]
+    },
+    {
+      "id": "data-go-kr-api-contract-catalog-source",
+      "display_name": "공공데이터포털 API 계약 로컬 카탈로그 소스 MCP",
+      "summary": "반복 FULL 수집에서 동일하게 유지된 PARTIAL 증거의 API 부모 12,061건과 operation 스키마 요약 12,184건을 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "공공데이터포털 API 계약",
+        "data.go.kr API contract",
+        "API operation 스키마",
+        "OpenAPI Swagger 계약",
+        "API 제공기관",
+        "API 차단 상태"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "두 무제한 FULL 실행의 동일한 PARTIAL 산출물을 봉인했습니다. API 부모 12,061건(CONTRACT 7,134·LINK 4,776·BLOCKER 151)과 operation 12,184건을 로컬에서 전수 검증하며, CONVERGED는 전국 COMPLETE를 뜻하지 않습니다."
+      },
+      "capabilities": [
+        {
+          "id": "data_go_kr_api_contract_local_catalog",
+          "summary": "공공데이터포털 API별 계약 모드·제공기관·terminal/blocker 상태와 operation 스키마 요약의 봉인된 로컬 검색",
+          "execution_scope": "catalog_only",
+          "intents": [
+            "공공데이터포털 API 계약 카탈로그 검색",
+            "data.go.kr API operation 스키마 요약 찾기",
+            "공공데이터 API 제공기관과 계약 모드 확인",
+            "공공데이터 API blocker 상태 확인"
+          ],
+          "keywords": [
+            "공공데이터포털 API 계약",
+            "data.go.kr API contract",
+            "API 계약 카탈로그",
+            "operation 스키마 요약",
+            "LEGACY_OPERATION_FRAGMENTS",
+            "INLINE_SWAGGER",
+            "EXTERNAL_SWAGGER",
+            "UPSTREAM_MISSING blocker"
+          ],
+          "example_queries": [
+            "공공데이터포털 API 계약 카탈로그에서 부산교통공사 operation 스키마를 찾아줘",
+            "data.go.kr API 중 INLINE_SWAGGER 계약과 blocker 목록을 검색해줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "행정안전부·한국지능정보사회진흥원 공공데이터포털",
+          "dataset_name": "공공데이터포털 API 상세 계약 반복 PARTIAL 수집 산출물",
+          "portal_url": "https://www.data.go.kr/ugs/selectPublicDataUseGuideView.do",
+          "api_id": null,
+          "capability_ids": [
+            "data_go_kr_api_contract_local_catalog"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "data-go-kr-api-contracts"
+        ],
+        "source_id": "data-go-kr-api-contracts",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "CONVERGED는 두 무제한 FULL 수집에서 동일한 PARTIAL artifact와 retained semantics가 반복됐다는 뜻이며 전국 API 계약 수집이 COMPLETE라는 뜻이 아닙니다.",
+        "API 부모 12,061건 중 terminal은 11,910건이고 UPSTREAM_MISSING blocker 151건이 남아 있습니다.",
+        "operation 12,184건 중 12,087건만 complete이며, blocker 37건에 비종결 부분 operation 123건을 증거로 보존합니다.",
+        "operations·credentials는 비어 있고 모든 API 부모와 operation 스키마 요약은 non-callable입니다. call_api는 네트워크 전에 모든 operation_id를 거부합니다."
+      ]
+    },
+    {
+      "id": "data-go-kr-standard-members-source",
+      "display_name": "공공데이터포털 표준데이터 제공기관 로컬 카탈로그 소스 MCP",
+      "summary": "봉인된 표준데이터 정의 300건과 개별 제공기관 파일 관계 12,434건을 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "공공데이터포털 표준데이터",
+        "표준데이터 정의",
+        "표준데이터 제공기관",
+        "표준데이터 제공파일 목록",
+        "standard members"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "반복 수집이 CONVERGED한 표준 정의 300건과 제공기관 관계 12,434건을 봉인했습니다. 공식 전역 표시는 12,433건이고 전수 열거는 12,434건으로, 근거가 수용한 delta 1을 숨기지 않습니다. 표준 정의의 member-list 범위일 뿐 전국 공공데이터 COMPLETE가 아닙니다."
+      },
+      "capabilities": [
+        {
+          "id": "data_go_kr_standard_members_local_catalog",
+          "summary": "공공데이터포털 표준 정의와 그 아래 개별 제공기관·파일 메타데이터 관계의 봉인된 로컬 검색",
+          "execution_scope": "catalog_only",
+          "intents": [
+            "공공데이터포털 표준데이터 정의 찾기",
+            "표준데이터별 제공기관 목록 검색",
+            "표준데이터 제공파일 관계 확인",
+            "standard-definition 상세와 member 목록 찾기"
+          ],
+          "keywords": [
+            "공공데이터포털 표준데이터",
+            "표준데이터 정의",
+            "표준데이터 제공기관 목록",
+            "표준데이터 제공파일",
+            "standard members",
+            "standard-definition"
+          ],
+          "example_queries": [
+            "공공데이터포털 표준데이터 정의에서 전국도시공원정보 제공기관 목록을 찾아줘",
+            "standard-definition:15012890의 member 파일 메타데이터를 확인해줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "행정안전부·한국지능정보사회진흥원 공공데이터포털",
+          "dataset_name": "공공데이터포털 표준데이터 정의별 개별 제공기관 목록",
+          "portal_url": "https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=STD&keyword=&sort=updtDt&perPage=500&currentPage=1",
+          "api_id": null,
+          "capability_ids": [
+            "data_go_kr_standard_members_local_catalog"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "data-go-kr-standard-members"
+        ],
+        "source_id": "data-go-kr-standard-members",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "CONVERGED는 반복 수집에서 표준 정의와 member 관계가 안정됐다는 뜻이며 전국 공공데이터 전체가 COMPLETE라는 뜻이 아닙니다.",
+        "범위는 표준 정의 300건(제공기관 관계가 있는 정의 179건·0건 정의 121건)과 정의 아래 member 관계 12,434건으로 한정됩니다.",
+        "공식 전역 member 표시는 12,433건이고 전수 열거는 12,434건이며, 반복 증거가 수용한 delta 1을 그대로 공개합니다.",
+        "파일 본문·다운로드·페이지 이동·원격 API 호출은 지원하지 않습니다. operations·credentials는 비어 있고 모든 정의와 member 파일 관계는 non-callable입니다."
+      ]
+    },
+    {
+      "id": "localdata-source",
+      "display_name": "지방행정 인허가·생활편의정보 소스 MCP",
+      "summary": "구 LOCALDATA의 공공데이터포털 후속 209개 논리 데이터셋과 API·FILE 418개 접근 단위를 키 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "LOCALDATA",
+        "지방행정 인허가",
+        "인허가 업종",
+        "생활편의정보",
+        "행정안전부 인허가",
+        "병원 인허가",
+        "음식점 인허가",
+        "CCTV 정보"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "converged 공식 export의 209개 논리 데이터셋과 각 1개 API·FILE, 총 418개 접근 단위를 deterministic generated 계약으로 고정했습니다. source export SHA-256 146eda282bdd29152034077f1a03ebceb9d523b975259fd8990f1e0ca707de45와 생성 payload SHA-256 cc55b10adb8a0af17365d855c43c3dd946a966b38cf5289da4a186c43252b914를 두 번 생성해 대조했습니다."
+      },
+      "capabilities": [
+        {
+          "id": "localdata_successor_catalog",
+          "summary": "지방행정 인허가 195종·생활편의 14종의 논리 데이터셋과 API·FILE pair 검색",
+          "intents": [
+            "LOCALDATA 인허가 데이터 찾기",
+            "지방행정 업종별 인허가 목록 검색",
+            "행정안전부 생활편의정보 API·파일 찾기"
+          ],
+          "keywords": [
+            "LOCALDATA",
+            "로컬데이터",
+            "지방행정 인허가",
+            "업종별 인허가",
+            "인허가 데이터",
+            "생활편의정보",
+            "병원 인허가",
+            "음식점 인허가",
+            "동물병원 인허가",
+            "숙박업 인허가",
+            "CCTV 정보",
+            "행정안전부 인허가"
+          ],
+          "example_queries": [
+            "LOCALDATA에서 병원 인허가 API와 파일을 함께 찾아줘",
+            "행정안전부 생활편의정보 중 CCTV 데이터가 있는지 확인해줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "행정안전부·공공데이터포털",
+          "dataset_name": "구 LOCALDATA 공공데이터포털 전환 공지와 209종 후속 목록",
+          "portal_url": "https://www.data.go.kr/bbs/ntc/selectNotice.do?originId=NOTICE_0000000004824",
+          "api_id": null,
+          "capability_ids": [
+            "localdata_successor_catalog"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "localdata"
+        ],
+        "source_id": "localdata",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "embedded 계약은 공식 목록 메타만 포함하며 content_capture_status는 PARTIAL_NOT_DOWNLOADED입니다.",
+        "실제 인허가 원천 API 호출, 파일 다운로드, 공유 서비스키 제공은 지원하지 않습니다.",
+        "call_api는 generated 계약에 포함된 418개 접근 단위의 공공데이터포털 landing page GET만 허용합니다."
+      ]
+    },
+    {
+      "id": "vworld-source",
+      "display_name": "VWorld 공간정보 다운로드 카탈로그 소스 MCP",
+      "summary": "VWorld 공간정보 다운로드 분류·데이터셋·리소스 메타데이터를 키 없이 목록 조회·검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "VWorld",
+        "브이월드",
+        "공간정보",
+        "공간정보 다운로드",
+        "연속지적도",
+        "지적도",
+        "국토공간정보"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "converged 공식 inventory의 다운로드 분류 16개·데이터셋 737개·리소스 메타데이터 142,506건을 기반으로 무키 다운로드 카탈로그 4개 operation과 로컬 stdio 계약을 검증한 experimental 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "vworld_download_catalog_discovery",
+          "summary": "VWorld 공간정보 다운로드 분류·데이터셋·리소스 메타데이터의 무키 목록 조회와 검색",
+          "intents": [
+            "VWorld 공간정보 다운로드 목록 검색",
+            "연속지적도 다운로드 데이터셋 찾기",
+            "공간정보 데이터셋과 파일 리소스 메타데이터 찾기"
+          ],
+          "keywords": [
+            "VWorld 공간정보",
+            "브이월드 공간정보",
+            "공간정보 다운로드",
+            "공간정보 다운로드 목록",
+            "연속지적도",
+            "연속 지적도",
+            "지적도 다운로드",
+            "국토공간정보",
+            "공간 데이터셋",
+            "공간정보 파일 목록"
+          ],
+          "example_queries": [
+            "VWorld에서 연속지적도 다운로드 데이터셋을 찾아줘",
+            "VWorld 공간정보 다운로드 목록을 검색해줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "국토교통부 VWorld",
+          "dataset_name": "VWorld 공간정보 다운로드 카탈로그",
+          "portal_url": "https://www.vworld.kr/dev/v4dv_catalogguide_s001.do",
+          "api_id": null,
+          "capability_ids": [
+            "vworld_download_catalog_discovery"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "vworld"
+        ],
+        "source_id": "vworld",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "v1은 키가 필요 없는 VWorld 다운로드 카탈로그의 분류·데이터셋·리소스 메타데이터 목록 조회와 검색만 지원합니다.",
+        "VWORLD_API_KEY가 필요한 2D 데이터 API, WMS/WFS와 국가중점데이터 API 호출은 지원하지 않습니다.",
+        "VWorld 로그인이나 세션이 필요한 파일 다운로드는 지원하지 않으며 바이너리 파일 본문을 반환하지 않습니다.",
+        "call_api는 manifest에 고정된 무키 카탈로그 4개 operation만 허용하고 임의 URL을 호출하지 않습니다."
+      ]
+    },
+    {
+      "id": "kosis-source",
+      "display_name": "국가통계포털 KOSIS 소스 MCP",
+      "summary": "검증된 KOSIS 총조사인구 19개 부분 스냅샷을 키 없이 검색하고 사용자 키로 공식 통계목록·통계표 메타데이터를 조회하는 로컬 실험 소스 MCP",
+      "domains": [
+        "KOSIS",
+        "국가통계포털",
+        "국가통계",
+        "국가데이터처",
+        "통계청",
+        "통계목록",
+        "총조사인구",
+        "e-지방지표"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "공식 12개 서비스뷰 중 MT_ZTITLE/A111 한 branch의 총조사인구 표 19개만 반복 검증한 PARTIAL 스냅샷, 인증 성공 list_statistics_tree fixture, search_statistics_tables 공식 계약·무키 인증 오류와 로컬 stdio 계약을 검증했습니다. KOSIS 전체 전수 완료를 의미하지 않습니다."
+      },
+      "capabilities": [
+        {
+          "id": "kosis_partial_population_catalog",
+          "summary": "검증된 KOSIS 총조사인구 19개 통계표 부분 스냅샷의 키 없는 검색과 상세 조회",
+          "intents": [
+            "KOSIS 총조사인구 표 찾기",
+            "지역별 총조사인구 총괄 찾기"
+          ],
+          "keywords": [
+            "총조사인구",
+            "인구총조사",
+            "KOSIS 인구총조사",
+            "DT_1IN0001",
+            "읍면동 성 연령별",
+            "시군구 성 5세연령별"
+          ],
+          "example_queries": [
+            "KOSIS에서 서울특별시 총조사인구 표를 찾아줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "historical",
+            "history_from": null
+          }
+        },
+        {
+          "id": "kosis_authenticated_table_catalog",
+          "summary": "사용자 KOSIS_API_KEY로 KOSIS 통계목록과 통계표 메타데이터를 원격 검색",
+          "intents": [
+            "KOSIS 통계목록 검색",
+            "국가통계포털 통계표 찾기",
+            "통계청 국가통계 목록 찾기"
+          ],
+          "keywords": [
+            "KOSIS 통계목록",
+            "KOSIS에서 통계표",
+            "국가통계포털 통계목록 통계표",
+            "국가통계포털에서 통계표",
+            "통계청 국가통계 목록",
+            "e-지방지표",
+            "북한통계",
+            "광복이전통계",
+            "대한민국통계연감"
+          ],
+          "example_queries": [
+            "KOSIS 통계목록을 검색해줘",
+            "국가통계포털에서 통계표를 찾아줘"
+          ],
+          "planned_tool_names": [
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "국가데이터처 KOSIS",
+          "dataset_name": "KOSIS 통계목록 OpenAPI와 총조사인구 부분 스냅샷",
+          "portal_url": "https://kosis.kr/openapi/devGuide/devGuide_0101List.do",
+          "api_id": null,
+          "capability_ids": [
+            "kosis_partial_population_catalog",
+            "kosis_authenticated_table_catalog"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [
+        {
+          "id": "kosis-api-key",
+          "provider": "국가데이터처 KOSIS",
+          "env_var": "KOSIS_API_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://kosis.kr/openapi/devGuide/devGuide_0101List.do",
+          "grant_urls": [],
+          "required_for": [
+            "kosis_authenticated_table_catalog"
+          ],
+          "notes": [
+            "embedded 19개 표 검색·상세에는 키가 필요하지 않습니다.",
+            "원격 통계목록·통계표 검색에서만 실행 프로세스 환경변수의 키를 고정 apiKey 쿼리에 주입합니다.",
+            "통계값·대량자료·파일 다운로드에는 사용하지 않습니다."
+          ]
+        }
+      ],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "kosis"
+        ],
+        "source_id": "kosis",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "키 없는 embedded 검색·상세는 MT_ZTITLE/A111 한 branch에서 반복 검증한 총조사인구 통계표 19개만 포함합니다.",
+        "공식 12개 서비스뷰 전체 tree census는 아직 PARTIAL이며 KOSIS 전체 통계표를 포괄한다고 해석하면 안 됩니다.",
+        "원격 call_api는 KOSIS_API_KEY가 필요한 통계목록·통계표 메타데이터 operation만 지원합니다.",
+        "search_statistics_tables는 공식 계약과 무키 인증 오류를 검증했지만 사용자 키 성공 응답 fixture는 아직 없습니다.",
+        "통계값 statisticsData·parameterData, 대량자료, 통계설명, 지표, 파일 다운로드는 v1에서 지원하지 않습니다."
+      ]
+    },
+    {
+      "id": "law-openapi-source",
+      "display_name": "국가법령정보센터 Open API 소스 MCP",
+      "summary": "hash로 봉인한 lsNwListGuide 한 건을 키 없이 탐색하고 사용자 OC로 현행법령의 법령명 검색 범위(search=1) 한 operation만 raw JSON으로 호출하는 로컬 실험 소스 MCP",
+      "domains": [
+        "국가법령정보센터",
+        "국가법령정보 공동활용",
+        "법제처",
+        "현행법령",
+        "공포일 법령",
+        "법령명 검색",
+        "LAW OPEN API"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "공식 lsNwListGuide와 공식 sample 성공 응답, 로컬 stdio 계약을 검증했습니다. embedded 가이드 한 건과 target=law·type=JSON·search=1 법령명 검색 한 operation만 지원하며, 공식 화면의 191건과 DOM의 195개 문서 전체를 구현했다는 뜻이 아닙니다."
+      },
+      "capabilities": [
+        {
+          "id": "law_openapi_embedded_guide",
+          "summary": "hash로 봉인한 현행법령 공포일 목록 lsNwListGuide 한 건의 키 없는 검색과 상세 조회",
+          "intents": [
+            "lsNwListGuide 계약 찾기",
+            "현행법령 공포일 Open API 가이드 찾기"
+          ],
+          "keywords": [
+            "lsNwListGuide",
+            "현행법령 공포일 가이드",
+            "현행법령 공포일 목록",
+            "현행법령 공포일 목록 API",
+            "target law 가이드"
+          ],
+          "example_queries": [
+            "국가법령정보센터 Open API에서 현행법령 공포일 목록 가이드를 찾아줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        },
+        {
+          "id": "law_openapi_current_law_name_search",
+          "summary": "사용자 LAW_OPEN_API_OC로 target=law 현행법령 목록을 법령명으로만 검색하고 upstream JSON을 그대로 반환",
+          "intents": [
+            "현행법령을 법령명 검색 범위로 검색",
+            "국가법령정보센터 현행법령 법령명 검색"
+          ],
+          "keywords": [
+            "현행법령 법령명 검색",
+            "법령명으로 검색",
+            "국가법령정보센터 법령명",
+            "target law 법령명",
+            "search 1 법령명"
+          ],
+          "example_queries": [
+            "국가법령정보센터에서 자동차관리법을 법령명으로 검색해줘"
+          ],
+          "planned_tool_names": [
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": [
+              "대한민국"
+            ],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "법제처 국가법령정보 공동활용",
+          "dataset_name": "현행법령(공포일) 목록 조회 lsNwListGuide",
+          "portal_url": "https://open.law.go.kr/LSO/openApi/guideResult.do?htmlName=lsNwListGuide",
+          "api_id": "target=law",
+          "capability_ids": [
+            "law_openapi_embedded_guide",
+            "law_openapi_current_law_name_search"
+          ],
+          "verified": true
+        }
+      ],
+      "credentials": [
+        {
+          "id": "law-open-api-oc",
+          "provider": "법제처 국가법령정보 공동활용",
+          "env_var": "LAW_OPEN_API_OC",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://open.law.go.kr/LSO/usr/usrOcInfoMod.do",
+          "grant_urls": [],
+          "required_for": [
+            "law_openapi_current_law_name_search"
+          ],
+          "notes": [
+            "embedded lsNwListGuide 검색·상세에는 OC가 필요하지 않습니다.",
+            "원격 법령명 검색에서만 실행 프로세스 환경변수의 OC를 고정 OC 쿼리에 주입합니다.",
+            "사용자 OC 성공 fixture는 없으며 공식 sample 성공 응답만 검증했습니다."
+          ]
+        }
+      ],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": [
+          "--source",
+          "law-openapi"
+        ],
+        "source_id": "law-openapi",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "embedded 카탈로그는 hash로 봉인한 lsNwListGuide 한 건만 포함하며 공식 화면의 191건이나 DOM에서 관찰한 195개 가이드 전체를 포괄하지 않습니다.",
+        "원격 call_api는 target=law·type=JSON·search=1로 고정한 현행법령 법령명 검색 한 operation만 지원합니다.",
+        "upstream JSON을 정규화하지 않고 그대로 반환합니다. 공식 표의 중복 공포번호와 공동부령구분·관찰 JSON의 공동부령정보 차이를 보존합니다.",
+        "사용자 소유 OC의 성공 응답 fixture는 없으며 공식 sample 성공 응답만 검증했습니다.",
+        "법령 본문·본문 전체검색, 판례, 행정규칙, 다른 target, 별표·서식과 파일 다운로드는 v1에서 지원하지 않습니다."
+      ]
+    },
+    {
+      "id": "seoul-open-data-source",
+      "display_name": "서울 열린데이터광장 로컬 카탈로그 소스 MCP",
+      "summary": "서울 열린데이터광장의 봉인된 현재 UI 8,257개 데이터셋과 16,554개 접근 단위를 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "서울 열린데이터광장",
+        "서울시 공공데이터 카탈로그",
+        "서울 데이터셋 목록",
+        "서울 OPEN API 목록",
+        "서울 열린데이터"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "PARTIAL 전체 수집의 UI·SHEET 대칭 카탈로그 8,257개와 접근 단위 16,554개를 hash로 봉인했습니다. 열거된 OPEN_API 5,622개는 실행 계약이 아니며 전부 non-callable입니다."
+      },
+      "capabilities": [
+        {
+          "id": "seoul_open_data_local_catalog",
+          "summary": "서울 열린데이터광장 데이터셋·접근유형 목록의 봉인된 로컬 검색과 상세 조회",
+          "execution_scope": "catalog_only",
+          "intents": [
+            "서울 열린데이터광장 카탈로그 검색",
+            "서울시 공공데이터 데이터셋 목록 찾기",
+            "서울 데이터셋의 SHEET·OPEN API·FILE 접근유형 확인"
+          ],
+          "keywords": [
+            "서울 열린데이터광장 카탈로그",
+            "서울시 공공데이터 목록",
+            "서울 데이터셋 검색",
+            "서울 OPEN API 목록",
+            "서울 SHEET 데이터셋",
+            "서울 파일 데이터셋"
+          ],
+          "example_queries": [
+            "서울 열린데이터광장에서 등록인구 데이터셋 목록을 찾아줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": ["\uc11c\uc6b8\ud2b9\ubcc4\uc2dc"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "서울특별시 열린데이터광장",
+          "dataset_name": "서울 열린데이터광장 전체 데이터셋 카탈로그",
+          "portal_url": "https://data.seoul.go.kr/dataList/OA-2250/A/1/datasetView.do",
+          "api_id": null,
+          "capability_ids": ["seoul_open_data_local_catalog"],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "seoul-open-data"],
+        "source_id": "seoul-open-data",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "로컬 카탈로그 검색·상세만 지원하며 네트워크를 사용하지 않습니다.",
+        "OPEN_API 5,622개를 목록으로 보존했지만 정확한 HTTPS 실행 계약·사용자 키 성공 fixture가 없어 operations·credentials는 비어 있습니다.",
+        "http://openapi.seoul.go.kr:8088은 안전한 전송이 아니어 allowlist에 넣지 않았습니다.",
+        "call_api는 모든 operation_id를 네트워크 전에 UNKNOWN_OPERATION으로 거부합니다."
+      ]
+    },
+    {
+      "id": "busan-data-source",
+      "display_name": "부산 Big-데이터웨이브 로컬 카탈로그 소스 MCP",
+      "summary": "부산 공식 카탈로그 12,392개 데이터셋과 15,319개 접근유형 관계를 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "부산 Big-데이터웨이브",
+        "부산 공공데이터 카탈로그",
+        "부산 데이터셋 목록",
+        "부산 오픈 API 목록",
+        "부산 데이터"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "공식 수집 카탈로그 12,392개와 FILE·OPEN_API·LINK·SHP·SHEET·CHART·MAP 15,319개 관계를 hash로 봉인했습니다. 423개 operation metadata는 method 증거가 0이므로 실행 계약으로 노출하지 않았습니다."
+      },
+      "capabilities": [
+        {
+          "id": "busan_data_local_catalog",
+          "summary": "부산 Big-데이터웨이브 데이터셋·접근유형 목록의 봉인된 로컬 검색과 상세 조회",
+          "execution_scope": "catalog_only",
+          "intents": [
+            "부산 Big-데이터웨이브 카탈로그 검색",
+            "부산시 공공데이터 데이터셋 목록 찾기",
+            "부산 데이터셋의 FILE·OPEN API·LINK·SHEET 접근유형 확인"
+          ],
+          "keywords": [
+            "부산 Big-데이터웨이브 카탈로그",
+            "부산시 공공데이터 목록",
+            "부산 데이터셋 검색",
+            "부산 오픈 API 목록",
+            "부산 SHEET 데이터셋",
+            "부산 파일 데이터셋"
+          ],
+          "example_queries": [
+            "부산 Big-데이터웨이브에서 교통 데이터셋 목록을 찾아줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": ["\ubd80\uc0b0\uad11\uc5ed\uc2dc"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "부산광역시 Big-데이터웨이브",
+          "dataset_name": "부산 Big-데이터웨이브 전체 데이터셋 카탈로그",
+          "portal_url": "https://data.busan.go.kr/bdip/opendata/dataSet.do",
+          "api_id": null,
+          "capability_ids": ["busan_data_local_catalog"],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "busan-data"],
+        "source_id": "busan-data",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "로컬 카탈로그 검색·상세만 지원하며 네트워크를 사용하지 않습니다.",
+        "원천 operation metadata 423개는 method 증거 0개, HTTP effective URL 11개, 요청 이름·설명 수 불일치 68개, 인증 성공 fixture 0개이므로 call_api에 노출하지 않습니다.",
+        "파일 다운로드·LINK 이동·실제 API 요청은 전부 non-callable입니다.",
+        "call_api는 모든 operation_id를 네트워크 전에 UNKNOWN_OPERATION으로 거부합니다."
+      ]
+    },
+    {
+      "id": "gyeonggi-data-dream-source",
+      "display_name": "경기데이터드림 로컬 카탈로그 소스 MCP",
+      "summary": "경기데이터드림의 봉인된 2,287개 데이터셋·5,684개 배포 관계와 31개 시군·72개 제공기관 관계를 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": [
+        "경기데이터드림",
+        "경기도 공공데이터 카탈로그",
+        "경기도 데이터셋 목록",
+        "경기도 31개 시군 데이터",
+        "경기도 OPEN API 목록"
+      ],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "PARTIAL 공식 UI 루프의 정확한 데이터셋 ID 합집합 2,287개와 배포 5,684개를 hash로 봉인했습니다. API 2,123개는 카탈로그 배포 관계이지 실행 계약이 아니며 전부 non-callable입니다."
+      },
+      "capabilities": [
+        {
+          "id": "gyeonggi_data_dream_local_catalog",
+          "summary": "경기데이터드림 데이터셋·배포·시군·제공기관 관계의 봉인된 로컬 검색과 상세 조회",
+          "execution_scope": "catalog_only",
+          "intents": [
+            "경기데이터드림 카탈로그 검색",
+            "경기도 공공데이터 데이터셋 목록 찾기",
+            "경기도 시군·제공기관별 데이터셋 관계 확인"
+          ],
+          "keywords": [
+            "경기데이터드림 카탈로그",
+            "경기도 공공데이터 목록",
+            "경기도 데이터셋 검색",
+            "경기도 OPEN API 목록",
+            "경기도 31개 시군 데이터",
+            "경기도 제공기관 데이터"
+          ],
+          "example_queries": [
+            "경기데이터드림에서 수원시 교통 데이터셋 목록을 찾아줘"
+          ],
+          "planned_tool_names": [
+            "search_datasets",
+            "get_dataset_details",
+            "get_operation_schema",
+            "get_credential_requirements",
+            "call_api"
+          ],
+          "coverage": {
+            "regions": ["경기도"],
+            "freshness": "mixed",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "경기도 경기데이터드림",
+          "dataset_name": "경기데이터드림 전체 데이터셋 카탈로그",
+          "portal_url": "https://data.gg.go.kr/portal/data/dataset/searchDatasetPage.do",
+          "api_id": null,
+          "capability_ids": ["gyeonggi_data_dream_local_catalog"],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "gyeonggi-data-dream"],
+        "source_id": "gyeonggi-data-dream",
+        "build": {
+          "required": true,
+          "command": "npm run build"
+        },
+        "verification": {
+          "method": "built_entrypoint_stdio_handshake",
+          "verified_at": "2026-07-19"
+        }
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "로컬 카탈로그 검색·상세만 지원하며 네트워크를 사용하지 않습니다.",
+        "차트 필터 보고값 195개와 실제 관계 194개 차이, 제공기관 집계 22개 불일치, 접근 metadata 18개 upstream 오류를 PARTIAL blocker로 보존합니다.",
+        "API 2,123개·FILE 285개·LINK 108개 등은 목록과 관계만 보여 주며 원격 API 호출·파일 다운로드·링크 이동은 전부 non-callable입니다.",
+        "call_api는 모든 operation_id를 네트워크 전에 UNKNOWN_OPERATION으로 거부합니다."
+      ]
+    },
+    {
+      "id": "data-one-window-source",
+      "display_name": "데이터한눈에 로컬 플랫폼 소재정보 카탈로그 소스 MCP",
+      "summary": "데이터한눈에의 봉인된 133,339개 공공·민간 플랫폼 소재정보를 키·네트워크 없이 검색하는 로컬 실험 소스 MCP",
+      "domains": ["데이터한눈에", "공공데이터 플랫폼 소재정보", "민간데이터 플랫폼", "데이터 카탈로그"],
+      "status": {
+        "state": "experimental",
+        "last_verified_at": "2026-07-19",
+        "note": "CONVERGED 반복 PIT 전수 결과 133,339건을 compact JSONL로 봉인했습니다. registry_id=81로 직접 증명된 PUBLIC 109,299건 외에는 PRIVATE로 추론하지 않고 UNSPECIFIED 24,040건으로 보존합니다."
+      },
+      "capabilities": [
+        {
+          "id": "data_one_window_local_catalog",
+          "summary": "데이터한눈에 플랫폼·데이터셋 소재정보의 봉인된 로컬 검색과 상세 조회",
+          "execution_scope": "catalog_only",
+          "intents": ["데이터한눈에 카탈로그 검색", "공공데이터 플랫폼 목록 찾기", "민간데이터 플랫폼 소재정보 확인"],
+          "keywords": ["데이터한눈에", "데이터 플랫폼 카탈로그", "공공데이터 플랫폼", "민간데이터 플랫폼", "데이터셋 소재정보", "PUBLIC", "UNSPECIFIED"],
+          "example_queries": ["데이터한눈에에서 공공데이터 플랫폼 소재정보를 찾아줘"],
+          "planned_tool_names": ["search_datasets", "get_dataset_details", "get_operation_schema", "get_credential_requirements", "call_api"],
+          "coverage": {"regions": ["전국·공공·민간 플랫폼 소재정보"], "freshness": "mixed", "history_from": null}
+        }
+      ],
+      "sources": [
+        {
+          "provider": "과학기술정보통신부·한국지능정보사회진흥원",
+          "dataset_name": "데이터한눈에 플랫폼 소재정보 전체 카탈로그",
+          "portal_url": "https://www.data1window.kr/dbSrch/list",
+          "api_id": null,
+          "capability_ids": ["data_one_window_local_catalog"],
+          "verified": true
+        }
+      ],
+      "credentials": [],
+      "install": null,
+      "local_execution": {
+        "transport": "stdio",
+        "runtime": "node",
+        "runtime_version": ">=22.13.0",
+        "command": "node",
+        "entrypoint": "dist/source-mcp/index.js",
+        "args": ["--source", "data-one-window"],
+        "source_id": "data-one-window",
+        "build": {"required": true, "command": "npm run build"},
+        "verification": {"method": "built_entrypoint_stdio_handshake", "verified_at": "2026-07-19"}
+      },
+      "caveats": [
+        "npm·PyPI·컨테이너에 배포된 패키지가 아니라 이 저장소를 먼저 빌드해야 하는 로컬 experimental 실행입니다.",
+        "로컬 소재정보 검색·상세만 지원하며 네트워크를 사용하지 않습니다.",
+        "전체 133,339건은 데이터한눈에 플랫폼 소재정보 범위이며 한국 공공데이터 전체 목록이 아닙니다.",
+        "PUBLIC은 registry_id=81인 공공데이터포털만 확정했고 나머지는 PRIVATE로 추론하지 않았습니다. 파일·API·플랫폼 이동은 모두 non-callable입니다.",
+        "call_api는 모든 operation_id를 네트워크 전에 UNKNOWN_OPERATION으로 거부합니다."
+      ]
+    },
+    {
+      "id": "korea-real-estate",
+      "display_name": "한국 부동산 공공데이터 MCP",
+      "summary": "주택 실거래, 전월세와 건축물 정보를 다루기 위한 도메인 MCP 계획안",
+      "domains": ["부동산", "주택", "건축"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "데이터셋과 도구 계약을 검증하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "apartment_transactions",
+          "summary": "아파트 매매 및 전월세 실거래 조회",
+          "intents": ["아파트 실거래가 조회", "지역별 집값 비교", "전월세 거래 분석"],
+          "keywords": ["부동산", "아파트", "실거래가", "매매", "전세", "월세", "집값"],
+          "example_queries": ["강남구 최근 3개월 아파트 실거래가를 비교해줘"],
+          "planned_tool_names": ["search_apartment_transactions"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "monthly",
+            "history_from": null
+          }
+        },
+        {
+          "id": "building_information",
+          "summary": "건축물 기본 정보와 용도 조회",
+          "intents": ["건물 정보 확인", "건축물 용도 분석"],
+          "keywords": ["건축물", "건물", "용도", "연면적", "준공"],
+          "example_queries": ["이 주소의 건축물 용도와 준공일을 알려줘"],
+          "planned_tool_names": ["get_building_information"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "monthly",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "국토교통부",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["apartment_transactions", "building_information"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "data_go_kr_service_key",
+          "provider": "공공데이터포털",
+          "env_var": "DATA_GO_KR_SERVICE_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["apartment_transactions", "building_information"],
+          "notes": ["실제 데이터셋별 활용신청 URL은 데이터셋 매핑 후 추가해야 합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["원천 데이터셋, 제공 기간과 갱신 주기는 아직 검증되지 않았습니다."]
+    },
+    {
+      "id": "korea-transport",
+      "display_name": "한국 교통 공공데이터 MCP",
+      "summary": "대중교통 위치, 노선과 실시간 도착 정보를 다루기 위한 도메인 MCP 계획안",
+      "domains": ["교통", "대중교통", "이동"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "지역별 API 차이를 조사하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "transit_locations",
+          "summary": "지하철역과 버스정류장 위치 및 노선 조회",
+          "intents": ["대중교통 접근성 비교", "가까운 지하철역 찾기", "버스 노선 확인"],
+          "keywords": ["교통", "지하철", "지하철역", "버스", "버스정류장", "대중교통", "노선", "접근성"],
+          "example_queries": ["이 동네에서 가장 가까운 지하철역을 찾아줘"],
+          "planned_tool_names": ["search_transit_locations", "get_transit_routes"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "daily",
+            "history_from": null
+          }
+        },
+        {
+          "id": "realtime_arrivals",
+          "summary": "버스와 도시철도 실시간 도착 정보 조회",
+          "intents": ["버스 도착시간 확인", "지하철 도착정보 확인"],
+          "keywords": ["실시간", "도착", "도착시간", "버스", "지하철"],
+          "example_queries": ["광화문 정류장 버스가 언제 오는지 알려줘"],
+          "planned_tool_names": ["get_realtime_arrivals"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "realtime",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "국토교통부 및 지방자치단체",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["transit_locations", "realtime_arrivals"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "transport_api_keys",
+          "provider": "공공데이터포털 및 지역 데이터 포털",
+          "env_var": "KOREA_TRANSPORT_API_KEY",
+          "requirement": "unknown",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["transit_locations", "realtime_arrivals"],
+          "notes": ["지역과 원천 API에 따라 별도 인증키가 필요할 수 있습니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["지역별 제공 범위와 응답 형식이 달라질 수 있습니다."]
+    },
+    {
+      "id": "korea-health",
+      "display_name": "한국 의료·보건 공공데이터 MCP",
+      "summary": "의료기관, 약국과 응급의료 정보를 다루기 위한 도메인 MCP 계획안",
+      "domains": ["의료", "보건", "응급"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "실시간성 및 의료 안전 문구를 검증하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "medical_facilities",
+          "summary": "병원, 의원, 약국과 보건소 검색",
+          "intents": ["주변 병원 찾기", "진료과별 의료기관 찾기", "영업 중인 약국 찾기"],
+          "keywords": ["병원", "의원", "약국", "보건소", "진료과", "의료기관"],
+          "example_queries": ["일요일에 문을 여는 주변 약국을 찾아줘"],
+          "planned_tool_names": ["search_medical_facilities"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "daily",
+            "history_from": null
+          }
+        },
+        {
+          "id": "emergency_availability",
+          "summary": "응급실 위치와 실시간 진료 가능 정보 조회",
+          "intents": ["진료 가능한 응급실 찾기", "응급의료기관 위치 확인"],
+          "keywords": ["응급실", "응급의료", "병상", "진료 가능", "실시간"],
+          "example_queries": ["지금 진료 가능한 가까운 응급실을 알려줘"],
+          "planned_tool_names": ["search_emergency_rooms"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "realtime",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "보건복지부 및 국립중앙의료원",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["medical_facilities", "emergency_availability"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "data_go_kr_service_key",
+          "provider": "공공데이터포털",
+          "env_var": "DATA_GO_KR_SERVICE_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["medical_facilities", "emergency_availability"],
+          "notes": ["데이터셋별 활용신청 및 실제 갱신 상태 확인이 필요합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["응급 상황에서는 MCP 결과만 의존하지 말고 119 등 공식 긴급 채널을 이용해야 합니다."]
+    },
+    {
+      "id": "korea-weather-disaster",
+      "display_name": "한국 날씨·재난 공공데이터 MCP",
+      "summary": "기상예보, 기상특보와 재난 정보를 다루기 위한 도메인 MCP 계획안",
+      "domains": ["날씨", "기상", "재난", "안전"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "기상 및 재난 원천별 데이터 계약을 정리하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "weather_forecast",
+          "summary": "지역별 단기·중기 날씨 예보 조회",
+          "intents": ["오늘 날씨 확인", "비 예보 확인", "주간 기온 비교"],
+          "keywords": ["날씨", "기온", "강수", "비 예보", "눈 예보", "예보"],
+          "example_queries": ["이번 주말 부산에 비가 오는지 알려줘"],
+          "planned_tool_names": ["get_weather_forecast"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "daily",
+            "history_from": null
+          }
+        },
+        {
+          "id": "weather_and_disaster_alerts",
+          "summary": "기상특보와 재난 안전 정보 조회",
+          "intents": ["현재 기상특보 확인", "지역 재난 상황 확인"],
+          "keywords": ["특보", "태풍", "호우", "폭염", "대설", "재난"],
+          "example_queries": ["제주도에 현재 발효 중인 기상특보가 있어?"],
+          "planned_tool_names": ["get_active_alerts"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "realtime",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "기상청 및 행정안전부",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["weather_forecast", "weather_and_disaster_alerts"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "data_go_kr_service_key",
+          "provider": "공공데이터포털",
+          "env_var": "DATA_GO_KR_SERVICE_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["weather_forecast", "weather_and_disaster_alerts"],
+          "notes": ["각 원천 API의 활용신청과 호출 제한을 별도로 확인해야 합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["특보와 재난 데이터의 지연 가능성을 도메인 MCP에서 명시해야 합니다."]
+    },
+    {
+      "id": "korea-welfare",
+      "display_name": "한국 복지 공공데이터 MCP",
+      "summary": "복지서비스와 지원사업 탐색을 돕기 위한 도메인 MCP 계획안",
+      "domains": ["복지", "지원금", "행정"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "자격조건 표준화와 원천 데이터 검증 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "welfare_programs",
+          "summary": "대상과 상황에 맞는 복지서비스 및 지원사업 검색",
+          "intents": ["받을 수 있는 복지 찾기", "청년 지원사업 찾기", "육아 지원금 확인"],
+          "keywords": ["복지", "지원금", "보조금", "청년", "노인", "아동", "육아", "장애인"],
+          "example_queries": ["서울에 사는 취업 준비 청년이 신청할 수 있는 지원사업을 찾아줘"],
+          "planned_tool_names": ["search_welfare_programs"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "daily",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "보건복지부 및 관계 행정기관",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["welfare_programs"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "welfare_api_credentials",
+          "provider": "공공데이터포털 또는 원천기관",
+          "env_var": "KOREA_WELFARE_API_KEY",
+          "requirement": "unknown",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["welfare_programs"],
+          "notes": ["원천 데이터 선정 뒤 실제 인증 방식을 확정해야 합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["최종 수급 자격은 담당 행정기관의 공식 판단을 따라야 합니다."]
+    },
+    {
+      "id": "korea-tourism-culture",
+      "display_name": "한국 관광·문화 공공데이터 MCP",
+      "summary": "관광지, 축제와 문화행사를 탐색하기 위한 도메인 MCP 계획안",
+      "domains": ["관광", "여행", "문화", "행사"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "관광 및 지역 문화 원천을 통합하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "places_and_events",
+          "summary": "관광지, 축제, 공연과 문화행사 검색",
+          "intents": ["아이와 갈 곳 찾기", "지역 축제 찾기", "주말 문화행사 찾기"],
+          "keywords": ["관광지", "여행", "축제", "공연", "전시", "문화행사", "아이와"],
+          "example_queries": ["이번 주말 서울에서 아이와 갈 만한 무료 문화행사를 찾아줘"],
+          "planned_tool_names": ["search_places_and_events"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "daily",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "한국관광공사 및 지방자치단체",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["places_and_events"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "tourism_api_credentials",
+          "provider": "공공데이터포털 및 지역 데이터 포털",
+          "env_var": "KOREA_TOURISM_API_KEY",
+          "requirement": "unknown",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["places_and_events"],
+          "notes": ["선정한 원천별 인증키와 이용조건을 추후 확정해야 합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["행사 일정과 운영 여부는 원천기관에서 다시 확인해야 합니다."]
+    },
+    {
+      "id": "korea-environment",
+      "display_name": "한국 환경 공공데이터 MCP",
+      "summary": "대기질과 생활환경 데이터를 다루기 위한 도메인 MCP 계획안",
+      "domains": ["환경", "대기질", "생활환경"],
+      "status": {
+        "state": "planned",
+        "last_verified_at": null,
+        "note": "측정망과 지역 데이터 연결을 검증하기 전인 초안 엔트리입니다."
+      },
+      "capabilities": [
+        {
+          "id": "air_quality",
+          "summary": "지역별 미세먼지와 대기질 조회",
+          "intents": ["현재 미세먼지 확인", "지역별 대기질 비교"],
+          "keywords": ["미세먼지", "초미세먼지", "대기질", "오존", "환경"],
+          "example_queries": ["서울과 인천의 현재 미세먼지를 비교해줘"],
+          "planned_tool_names": ["get_air_quality"],
+          "coverage": {
+            "regions": ["대한민국"],
+            "freshness": "realtime",
+            "history_from": null
+          }
+        }
+      ],
+      "sources": [
+        {
+          "provider": "환경부 및 한국환경공단",
+          "dataset_name": null,
+          "portal_url": "https://www.data.go.kr/",
+          "api_id": null,
+          "capability_ids": ["air_quality"],
+          "verified": false
+        }
+      ],
+      "credentials": [
+        {
+          "id": "data_go_kr_service_key",
+          "provider": "공공데이터포털",
+          "env_var": "DATA_GO_KR_SERVICE_KEY",
+          "requirement": "required",
+          "secret": true,
+          "obtain_url": "https://www.data.go.kr/",
+          "grant_urls": [],
+          "required_for": ["air_quality"],
+          "notes": ["측정소 및 예보 API별 활용신청 여부를 검증해야 합니다."]
+        }
+      ],
+      "install": null,
+      "caveats": ["측정소 위치와 측정 시각을 결과와 함께 표시해야 합니다."]
+    }
+  ]
+}
