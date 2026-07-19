@@ -6,7 +6,7 @@ export function createServer(): McpServer {
   const server = new McpServer(
     {
       name: "korea-public-data-catalog-mcp",
-      version: "0.3.0-beta.1",
+      version: "0.3.0-beta.2",
     },
     {
       instructions:

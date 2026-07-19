@@ -192,12 +192,12 @@ test("default MCP runtime routes against the full static catalog without live da
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const server = new McpServer({
     name: "public-catalog-runtime-test",
-    version: "0.3.0-beta.1",
+    version: "0.3.0-beta.2",
   });
   registerPublicDataTools(server);
   const client = new Client({
     name: "public-catalog-runtime-client",
-    version: "0.3.0-beta.1",
+    version: "0.3.0-beta.2",
   });
   await server.connect(serverTransport);
   await client.connect(clientTransport);

@@ -1,8 +1,8 @@
 # Korea Public Data Catalog MCP
 
-![공공데이터 메타데이터 카드를 조합해 앱 설계도를 만드는 과정](docs/assets/korea-public-data-mcp-hero.png)
+![아이디어를 96,056건 정적 카탈로그에서 공공데이터 후보와 공식 링크로 연결하는 과정](docs/assets/korea-public-data-mcp-flow-v2.png)
 
-> 현재 배포 문서 기준: `v0.3.0-beta.1` · 기본 런타임 모드: `catalog`
+> 현재 배포 문서 기준: `v0.3.0-beta.2` · 기본 런타임 모드: `catalog`
 
 “무엇을 만들고 싶은지” 말하면 대한민국 공공데이터포털의 정적 목록에서 관련
 데이터 이름·제공기관·형식·공식 링크를 찾고, 함께 검토할 후보를 제안하는 로컬 MCP
@@ -11,6 +11,22 @@
 이 프로젝트는 **데이터 실행기**가 아니라 **메타데이터 라우터**입니다. 질문할 때
 공공 API를 호출하거나 파일을 내려받지 않으며, 실제 데이터 값과 실시간 정보도
 제공하지 않습니다.
+
+## 한눈에 보는 동작 방식
+
+```text
+만들고 싶은 서비스 아이디어
+        ↓
+96,056건 정적 공공데이터 목록에서 관련 종류 검색
+        ↓
+데이터명 · 제공기관 · 형식 · 공식 링크와 조합 순서 제안
+        ↓
+사용자가 공식 페이지에서 현재성 · 이용조건 · 실제 스키마를 확인
+```
+
+위 그림은 이 흐름을 설명하기 위해 만든 생성형 이미지입니다. 실제 정부 시스템 화면,
+공식 인증물 또는 실시간 조회 결과가 아닙니다. 이미지 생성 조건과 주의점은
+[이미지 자산 안내](docs/IMAGE-ASSET.md)에 공개합니다.
 
 ## 현재 카탈로그 범위
 
@@ -23,8 +39,8 @@
 | 두 수치의 차이 | **8,475건** |
 | 질의 중 네트워크/API 호출 | 없음 |
 
-96,056건은 공식 CSV에서 `(목록유형, 목록키)`가 고유한 행을 누락 없이 파싱한
-수입니다. [출처 상세 페이지](https://www.data.go.kr/data/15062804/fileData.do)는
+96,056건은 공식 CSV에서 `(목록유형, 목록키)`가 고유한 행을 엄격한 CSV 파서로
+검증해 수록한 수입니다. [출처 상세 페이지](https://www.data.go.kr/data/15062804/fileData.do)는
 87,581행이라고 표시합니다. 이 프로젝트는 차이 8,475건을 숨기거나 임의로 버리지
 않고 두 수치를 함께 공개합니다. **어느 숫자도 대한민국 전체 공공데이터의 국가
 총량이라고 주장하지 않습니다.** 집계 시점이나 포털의 집계 기준 차이는 출처에서
@@ -52,12 +68,16 @@
 
 초보자에게 가장 간단한 방법입니다.
 
-1. [GitHub Releases](https://github.com/obundh/korea-public-data-catalog-mcp/releases)에서
-   사용하려는 릴리스의 `.mcpb` 파일을 내려받습니다.
+1. [v0.3.0-beta.2 릴리스](https://github.com/obundh/korea-public-data-catalog-mcp/releases/tag/v0.3.0-beta.2)에서
+   `korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb`를 내려받습니다.
 2. 파일을 더블클릭하거나 Claude Desktop으로 드래그합니다. 또는
    `Settings → Extensions → Advanced settings → Install Extension…`에서 선택합니다.
 3. 설치 후 새 채팅의 `+ → Connectors`에서 **Korea Public Data Catalog** 도구를
    선택합니다.
+
+이 파일은 Windows와 macOS용으로 포장한 서명되지 않은 직접 배포 베타이므로 설치
+승인 경고가 나올 수 있습니다. 릴리스의 [SHA-256 파일](https://github.com/obundh/korea-public-data-catalog-mcp/releases/download/v0.3.0-beta.2/korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb.sha256)과
+다운로드한 파일의 해시를 비교할 수 있습니다.
 
 GitHub에서 직접 배포한 Desktop Extension은 자동 업데이트되지 않습니다. 새 릴리스가
 나오면 새 `.mcpb`를 내려받아 수동으로 다시 설치하세요. Release에 `.mcpb`가 아직
@@ -126,6 +146,32 @@ claude mcp get korea-public-data-catalog
 
 응답은 데이터 후보와 공식 확인 경로를 제안합니다. 실제 행을 조회하거나 스키마와
 결합 키를 검증하지 않았으므로, 찾지 못한 요구와 불확실성을 구분해 읽어야 합니다.
+
+### 답변은 대략 이렇게 나옵니다
+
+실제 문장은 Claude가 정리하는 방식에 따라 달라지지만, 정상 응답에는 다음 구조가
+포함됩니다.
+
+```text
+추천 상태: 참고용 메타데이터 후보
+
+- 어린이집: 후보 데이터명 / 제공기관 / 형식 / data.go.kr 공식 링크
+- 학교: 후보 데이터명 / 제공기관 / 형식 / data.go.kr 공식 링크
+- 공원: 후보 데이터명 / 제공기관 / 형식 / data.go.kr 공식 링크
+- 병원·대기질·주택가격: 같은 방식의 후보와 빠진 요구
+
+조합 전 확인:
+- 실제 주소·행정동 코드와 기준 시점
+- 현재 제공 상태와 인증 방식
+- 이용조건, 제3자 권리와 개인정보
+- 실제 필드와 결합 키
+
+주의: 실제 값과 실시간 API를 조회하지 않았으며 결합 성공을 보증하지 않음
+```
+
+전기차 충전소, 부산 침수, 창업 상권, 최신값 요청, 법적 보증 요청까지 실제 도구
+출력을 바탕으로 정리한 8개 예시는 [복사해서 쓰는 프롬프트와 응답 예시](docs/PROMPT-EXAMPLES.md)에
+있습니다.
 
 ## 공개 도구 7개
 
@@ -207,7 +253,8 @@ production 의존성만 staging해 내부 인벤토리·raw 자료·테스트·�
 
 - [초보자 안내서](docs/BEGINNER-GUIDE.md)
 - [Claude 연결 안내](docs/CLAUDE-SETUP.md)
-- [표지 이미지 안내](docs/IMAGE-ASSET.md)
+- [복사해서 쓰는 프롬프트와 응답 예시](docs/PROMPT-EXAMPLES.md)
+- [생성형 이미지 자산 안내](docs/IMAGE-ASSET.md)
 - [법적 안전성 설계](LEGAL-SAFETY.md)
 - [개인정보 안내](PRIVACY.md)
 - [정정·차단 요청](TAKEDOWN.md)

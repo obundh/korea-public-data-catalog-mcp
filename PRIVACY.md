@@ -1,6 +1,6 @@
 # 개인정보 안내
 
-이 문서는 `v0.3.0-beta.1`로 GitHub에서 배포하는 로컬 stdio MCP와 Claude Desktop
+이 문서는 `v0.3.0-beta.2`로 GitHub에서 배포하는 로컬 stdio MCP와 Claude Desktop
 `.mcpb` Extension의 기본 동작을 설명합니다. 둘 다 사용자의 기기에서 정적 `catalog`
 모드를 실행합니다. 별도 운영자가 공개 HTTPS 원격 MCP나 웹 서비스를 호스팅할 때
 필요한 개인정보 처리방침을 대신하지 않습니다.

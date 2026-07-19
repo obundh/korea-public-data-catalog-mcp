@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "korea-public-data-catalog",
   "display_name": "Korea Public Data Catalog",
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0-beta.2",
   "description": "대한민국 공공데이터포털의 정적 메타데이터를 검색하고 필요한 데이터 조합을 설계하는 읽기 전용 MCP",
   "long_description": "2026-06-30 공공데이터포털 목록 CSV에서 엄격하게 파싱한 96,056개 목록 행을 로컬에서 검색합니다. 이 수치는 대한민국 전체 공공데이터 총량이 아니며, 원천 상세 페이지의 표시값 87,581개와 8,475개 차이가 있습니다. 서버는 실제 데이터나 API를 조회하지 않고 데이터 이름, 제공기관, 분류, 형식, 공식 링크 등을 참고용 후보로 안내합니다.",
   "author": {
@@ -15,7 +15,7 @@
     "url": "https://github.com/obundh/korea-public-data-catalog-mcp.git"
   },
   "homepage": "https://github.com/obundh/korea-public-data-catalog-mcp",
-  "documentation": "https://github.com/obundh/korea-public-data-catalog-mcp/blob/main/docs/CLAUDE-SETUP.md",
+  "documentation": "https://github.com/obundh/korea-public-data-catalog-mcp/blob/v0.3.0-beta.2/docs/CLAUDE-SETUP.md",
   "support": "https://github.com/obundh/korea-public-data-catalog-mcp/issues",
   "server": {
     "type": "node",
@@ -71,7 +71,7 @@
   ],
   "license": "MIT",
   "privacy_policies": [
-    "https://github.com/obundh/korea-public-data-catalog-mcp/blob/main/PRIVACY.md"
+    "https://github.com/obundh/korea-public-data-catalog-mcp/blob/v0.3.0-beta.2/PRIVACY.md"
   ],
   "compatibility": {
     "platforms": [

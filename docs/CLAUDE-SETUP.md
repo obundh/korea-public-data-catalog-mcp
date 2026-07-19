@@ -1,6 +1,6 @@
 # Claude 연결 안내
 
-> 대상 버전: `v0.3.0-beta.1` · 기본 런타임 모드: `catalog`
+> 대상 버전: `v0.3.0-beta.2` · 기본 런타임 모드: `catalog`
 
 이 프로젝트는 로컬에서 실행되는 stdio MCP 서버입니다. Claude Code와 Claude
 Desktop에서는 바로 연결할 수 있지만, Claude.ai 웹의 사용자 지정 Connector에는
@@ -10,8 +10,8 @@ Desktop에서는 바로 연결할 수 있지만, Claude.ai 웹의 사용자 지�
 
 초보자에게 권장하는 방법입니다.
 
-1. [GitHub Releases](https://github.com/obundh/korea-public-data-catalog-mcp/releases)를
-   열고 사용할 릴리스에 첨부된 `.mcpb` 파일을 내려받습니다.
+1. [v0.3.0-beta.2 릴리스](https://github.com/obundh/korea-public-data-catalog-mcp/releases/tag/v0.3.0-beta.2)을
+   열고 `korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb`를 내려받습니다.
 2. `.mcpb`를 더블클릭하거나 Claude Desktop 창으로 드래그합니다.
 3. 위 방법이 동작하지 않으면
    `Settings → Extensions → Advanced settings → Install Extension…`을 열어 파일을
@@ -19,6 +19,15 @@ Desktop에서는 바로 연결할 수 있지만, Claude.ai 웹의 사용자 지�
 4. 설치를 승인한 뒤 새 채팅을 열고 `+ → Connectors`에서
    **Korea Public Data Catalog**를 선택합니다.
 5. 아래의 범위 확인 프롬프트로 동작을 확인합니다.
+
+이 Extension은 Windows와 macOS용으로 포장한 서명되지 않은 직접 배포 베타입니다.
+설치 승인 경고가 나올 수 있으며, 릴리스에 함께 첨부된 `.sha256` 파일과 다운로드한
+`.mcpb`의 SHA-256을 비교한 뒤 설치할 수 있습니다.
+
+```powershell
+Get-FileHash .\korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb -Algorithm SHA256
+Get-Content .\korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb.sha256
+```
 
 Release에 `.mcpb`가 첨부되지 않은 버전은 아래 소스 설치 방법을 사용하세요. GitHub
 Release 파일로 직접 배포하는 확장은 자동 업데이트되지 않습니다. 새 버전이 나오면
@@ -199,6 +208,9 @@ Claude.ai의 `Settings → Connectors` 또는 `Customize → Connectors`에서 �
 > 고령자를 위한 무더위 쉼터 지도를 기획하고 싶어. 쉼터, 폭염·기상, 인구, 의료기관
 > 관련 데이터 후보를 찾아 함께 검토할 순서와 원자료에서 확인할 결합 조건을 설명해
 > 줘. 메타데이터만으로 검증하지 못한 것은 추측하지 마.
+
+설치 확인 이후 바로 복사해 쓸 수 있는 8개 프롬프트와 실제 출력 기반 대표 답변은
+[프롬프트와 응답 예시](PROMPT-EXAMPLES.md)를 참고하세요.
 
 ## 7. 문제 해결
 

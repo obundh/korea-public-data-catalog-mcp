@@ -154,8 +154,10 @@ test("npm pack dry-run excludes legacy source MCP code, catalogs, and inventory 
     "LICENSE",
     "SECURITY.md",
     "docs/BEGINNER-GUIDE.md",
+    "docs/CLAUDE-SETUP.md",
+    "docs/PROMPT-EXAMPLES.md",
     "docs/IMAGE-ASSET.md",
-    "docs/assets/korea-public-data-mcp-hero.png",
+    "docs/assets/korea-public-data-mcp-flow-v2.png",
     "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
     "catalog/data-go-kr-public-catalog-2026-06-30.manifest.json",
   ]) {

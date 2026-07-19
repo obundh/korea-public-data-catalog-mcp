@@ -163,6 +163,18 @@ const QUERY_SYNONYMS = new Map<string, readonly string[]>([
   ["버스", ["버스", "대중교통"]],
 ]);
 
+const DOCUMENT_ROUTING_TERMS = Object.freeze([
+  "보고서",
+  "백서",
+  "매뉴얼",
+  "안내서",
+  "지침서",
+  "자료집",
+  "간행물",
+  "소식지",
+  "브로슈어",
+]);
+
 function sha256(value: Buffer): string {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -312,6 +324,56 @@ function tokenVariants(query: string): string[][] {
   });
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+function hasStandalonePhrase(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  return new RegExp(
+    `(?:^|[^\\p{L}\\p{N}])${escapeRegExp(needle)}(?=$|[^\\p{L}\\p{N}])`,
+    "u",
+  ).test(haystack);
+}
+
+function metadataAlignmentBonus(
+  row: CompactCatalogRecord,
+  normalizedQuery: string,
+  matchedGroups: readonly string[][],
+): number {
+  const title = normalized(row[2]);
+  const keywordTokens = row[9]
+    .split(/\s*,\s*/u)
+    .map(normalized)
+    .filter(Boolean);
+  const keywords = new Set(keywordTokens);
+  let bonus = 0;
+
+  // A source-supplied keyword token is stronger evidence than an incidental
+  // substring in a long title. This also distinguishes concepts such as
+  // "병원" from a compound such as "동물병원" without maintaining a
+  // topic-specific exclusion list.
+  if (keywords.has(normalizedQuery)) bonus += 8;
+  if (hasStandalonePhrase(title, normalizedQuery)) bonus += 3;
+  for (const variants of matchedGroups) {
+    if (variants.some((variant) => keywords.has(variant))) bonus += 2;
+  }
+  return bonus;
+}
+
+function documentaryTitlePenalty(
+  row: CompactCatalogRecord,
+  normalizedQuery: string,
+): number {
+  const title = normalized(row[2]);
+  const documentTerms = DOCUMENT_ROUTING_TERMS.filter((term) =>
+    title.includes(term),
+  );
+  if (documentTerms.length === 0) return 0;
+  if (documentTerms.some((term) => normalizedQuery.includes(term))) return 0;
+  return -8;
+}
+
 function relevanceScore(
   row: CompactCatalogRecord,
   searchText: string,
@@ -345,6 +407,8 @@ function relevanceScore(
     if (variants.some((variant) => provider.includes(variant))) score += 2;
     if (variants.some((variant) => classification.includes(variant))) score += 1;
   }
+  score += metadataAlignmentBonus(row, normalizedQuery, matchedGroups);
+  score += documentaryTitlePenalty(row, normalizedQuery);
   return Number(score.toFixed(6));
 }
 

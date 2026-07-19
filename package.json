@@ -1,6 +1,6 @@
 {
   "name": "korea-public-data-catalog-mcp",
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0-beta.2",
   "private": true,
   "license": "MIT",
   "description": "Static data.go.kr metadata routing and product-planning MCP with 96,056 catalog rows and no live API calls",
@@ -37,8 +37,9 @@
     "SECURITY.md",
     "docs/BEGINNER-GUIDE.md",
     "docs/CLAUDE-SETUP.md",
+    "docs/PROMPT-EXAMPLES.md",
     "docs/IMAGE-ASSET.md",
-    "docs/assets/korea-public-data-mcp-hero.png",
+    "docs/assets/korea-public-data-mcp-flow-v2.png",
     "catalog/data-go-kr-public-catalog-2026-06-30.json.gz",
     "catalog/data-go-kr-public-catalog-2026-06-30.manifest.json"
   ],

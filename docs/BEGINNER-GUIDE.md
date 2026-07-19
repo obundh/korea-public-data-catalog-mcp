@@ -1,8 +1,8 @@
 # 처음 사용하는 사람을 위한 안내서
 
-![공공데이터 아이디어가 후보 데이터와 조합 설계로 이어지는 과정](assets/korea-public-data-mcp-hero.png)
+![아이디어가 96,056건 정적 목록 검색과 공공데이터 조합 설계로 이어지는 과정](assets/korea-public-data-mcp-flow-v2.png)
 
-> 대상 버전: `v0.3.0-beta.1` · 기본 런타임 모드: `catalog`
+> 대상 버전: `v0.3.0-beta.2` · 기본 런타임 모드: `catalog`
 
 ## 한 문장으로 설명하면
 
@@ -47,13 +47,17 @@ MCP는 후보 데이터명, 제공기관, 제공 형식, 공식 페이지를 찾
 
 ## 가장 쉬운 설치: Claude Desktop Extension
 
-1. [GitHub Releases](https://github.com/obundh/korea-public-data-catalog-mcp/releases)에서
-   사용할 버전에 첨부된 `.mcpb` 파일을 내려받습니다.
+1. [v0.3.0-beta.2 릴리스](https://github.com/obundh/korea-public-data-catalog-mcp/releases/tag/v0.3.0-beta.2)에서
+   `korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb`를 내려받습니다.
 2. 파일을 더블클릭하거나 Claude Desktop으로 드래그합니다.
 3. 또는 `Settings → Extensions → Advanced settings → Install Extension…`에서
    `.mcpb` 파일을 선택합니다.
 4. 설치 후 새 채팅의 `+ → Connectors`에서 **Korea Public Data Catalog**를
    선택합니다.
+
+서명되지 않은 직접 배포 베타라 설치 승인 경고가 나올 수 있습니다. Windows와
+macOS에서 사용할 수 있으며, 릴리스에 함께 첨부된 `.sha256` 파일로 다운로드한
+`.mcpb`의 SHA-256을 비교할 수 있습니다.
 
 GitHub Release에서 직접 설치하는 확장은 자동 업데이트되지 않습니다. 새 버전이
 나오면 새 `.mcpb`를 내려받아 수동으로 다시 설치하세요. Release에 `.mcpb`가 없는
@@ -111,6 +115,9 @@ claude
 사용할 수 있는가”를 혼동할 가능성이 줄어듭니다.
 
 ## 바로 복사할 수 있는 프롬프트
+
+아래 예시보다 더 구체적인 대표 답변과 실제 도구 출력은
+[복사해서 쓰는 프롬프트와 응답 예시](PROMPT-EXAMPLES.md)에 정리되어 있습니다.
 
 ### 생활 서비스
 
@@ -200,8 +207,9 @@ CSV, JSON 같은 형식과 업데이트 주기는 출처 스냅샷에 적혀 있
 - 재난, 의료, 안전, 복지 수급처럼 사람에게 큰 영향을 주는 결정을 추천 결과만으로
   자동화하지 마세요.
 
-표지는 생성형 이미지로 만든 설명용 그림이며 정부 화면이나 인증물이 아닙니다.
-[표지 이미지 안내](IMAGE-ASSET.md)에서 자세한 내용을 확인할 수 있습니다.
+상단 흐름도는 생성형 이미지로 만든 설명용 그림이며 정부 화면, 공식 로고, 인증물이나
+실시간 데이터 조회 결과가 아닙니다. [생성형 이미지 자산 안내](IMAGE-ASSET.md)에서
+사용한 프롬프트와 주의점을 확인할 수 있습니다.
 
 ## 마지막 확인표
 

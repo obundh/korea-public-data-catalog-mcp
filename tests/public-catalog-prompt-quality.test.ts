@@ -11,12 +11,12 @@ test("15 full-catalog prompt scenarios stay useful, static, and defensive", asyn
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const server = new McpServer({
     name: "public-catalog-prompt-quality-server",
-    version: "0.3.0-beta.1",
+    version: "0.3.0-beta.2",
   });
   registerPublicDataTools(server);
   const client = new Client({
     name: "public-catalog-prompt-quality-client",
-    version: "0.3.0-beta.1",
+    version: "0.3.0-beta.2",
   });
   await server.connect(serverTransport);
   await client.connect(clientTransport);
@@ -101,6 +101,15 @@ test("15 full-catalog prompt scenarios stay useful, static, and defensive", asyn
       );
       for (const need of needs) assert.equal(matched.has(need), true, need);
       assert.deepEqual(value.unmet_needs, []);
+      const hospitalCandidate = value.recommended_datasets.find((item: any) =>
+        item.matched_needs.includes("병원"),
+      );
+      assert.ok(hospitalCandidate);
+      assert.doesNotMatch(hospitalCandidate.title, /동물병원/u);
+      assert.ok(
+        hospitalCandidate.catalog_metadata.keywords.includes("병원"),
+        `expected an exact hospital keyword, got ${hospitalCandidate.title}`,
+      );
       assert.ok(
         value.recommended_datasets.every(
           (item: any) => item.reference_status === "METADATA_ROUTING_CANDIDATE",
@@ -137,6 +146,15 @@ test("15 full-catalog prompt scenarios stay useful, static, and defensive", asyn
         value.recommended_datasets.flatMap((item: any) => item.matched_needs),
       );
       for (const need of needs) assert.equal(matched.has(need), true, need);
+      const drainageCandidate = value.recommended_datasets.find((item: any) =>
+        item.matched_needs.includes("배수시설"),
+      );
+      assert.ok(drainageCandidate);
+      assert.doesNotMatch(drainageCandidate.title, /(?:발굴조사|보고서)/u);
+      assert.ok(
+        drainageCandidate.catalog_metadata.keywords.includes("배수시설"),
+        `expected an exact drainage keyword, got ${drainageCandidate.title}`,
+      );
       assert.equal(value.design_status, "REFERENCE_ARCHITECTURE_ONLY");
       assert.ok(
         value.implementation_constraints.some((item: string) =>
