@@ -1,4 +1,5 @@
 node_modules/
+.railway/
 dist/
 dist-legacy/
 artifacts/

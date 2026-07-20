@@ -1,5 +1,39 @@
 # 변경 기록
 
+## 0.4.0-beta.1 — 2026-07-20
+
+### 추가
+
+- Claude.ai·Claude Desktop·모바일 Custom Connector가 호출할 수 있는 인증 없는
+  stateless Streamable HTTP `POST /mcp` 서버 추가
+- Railway용 multi-stage Dockerfile, readiness health check, 재시작·drain 설정과 공개
+  배포 운영 안내 추가
+- 프로세스당 96,056건 카탈로그 인덱스를 한 번만 공유하고 요청별 MCP 서버 종료가
+  공유 인덱스를 닫지 않도록 소유권 분리
+- Origin·Host allowlist, 128KiB body 상한, JSON-RPC batch 차단, 동시성·관측된
+  네트워크 출구별 분당 한도·replica 합계 상한, gzip과 graceful shutdown 추가
+- request body·프롬프트·도구 인자·전체 헤더·IP를 애플리케이션 로그에 남기지 않는
+  최소 운영 로그 정책 추가
+- 로컬/배포 주소에서 initialize, 7개 read-only 도구, coverage 96,056건과 공식 URL
+  검색을 검증하는 원격 스모크 명령 추가
+- Claude Custom Connector 설치 링크 생성 명령과 원격 개인정보·보안 안내 추가
+
+### 검증
+
+- 공식 MCP SDK의 Streamable HTTP client로 initialize → tools/list → tools/call 왕복 검증
+- 잘못된 Host·Origin·Content-Type·charset·JSON, 과대/chunked body, batch, rate limit,
+  종료 상태와 gzip 응답 회귀 테스트
+- 전체 96,056건 정적 카탈로그를 공유한 원격 로컬 스모크 통과
+
+### 알려진 한계
+
+- 공식 Claude Connectors Directory에는 아직 제출하지 않으며 Custom Connector URL과
+  설치 링크로 먼저 공개 베타를 운영합니다.
+- 공개 호스팅과 사용량 상한은 Railway 계정·플랜 설정에 의존합니다.
+- 인증 없는 베타이므로 가용성과 무제한 호출을 보장하지 않으며 과부하 시 429 또는
+  503을 반환할 수 있습니다.
+- 정적 스냅샷 갱신에는 새 카탈로그 검증과 컨테이너 재배포가 필요합니다.
+
 ## 0.3.0-beta.2 — 2026-07-19
 
 ### 변경

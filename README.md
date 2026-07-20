@@ -2,11 +2,12 @@
 
 ![아이디어를 96,056건 정적 카탈로그에서 공공데이터 후보와 공식 링크로 연결하는 과정](docs/assets/korea-public-data-mcp-flow-v2.png)
 
-> 현재 배포 문서 기준: `v0.3.0-beta.2` · 기본 런타임 모드: `catalog`
+> 공개 원격 서버 기준: `v0.4.0-beta.1` · 기본 런타임 모드: `catalog`
 
 “무엇을 만들고 싶은지” 말하면 대한민국 공공데이터포털의 정적 목록에서 관련
-데이터 이름·제공기관·형식·공식 링크를 찾고, 함께 검토할 후보를 제안하는 로컬 MCP
-서버입니다.
+데이터 이름·제공기관·형식·공식 링크를 찾고, 함께 검토할 후보를 제안하는 읽기 전용
+MCP 서버입니다. Claude Custom Connector용 공개 HTTPS 서버와 직접 실행하는 로컬
+서버를 함께 제공합니다.
 
 이 프로젝트는 **데이터 실행기**가 아니라 **메타데이터 라우터**입니다. 질문할 때
 공공 API를 호출하거나 파일을 내려받지 않으며, 실제 데이터 값과 실시간 정보도
@@ -64,9 +65,40 @@
 
 ## Claude에서 가장 쉽게 시작하기
 
-### Claude Desktop: Release의 `.mcpb` 설치
+### 추천: 공개 원격 Custom Connector
 
-초보자에게 가장 간단한 방법입니다.
+설치나 Node.js가 필요 없습니다. Claude에 로그인한 브라우저에서 아래 링크를 열고
+표시된 이름과 주소를 확인한 뒤 **Add** 또는 **추가**를 누르세요.
+
+[Claude에 Korea Public Data Catalog 추가](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Korea+Public+Data+Catalog&connectorUrl=https%3A%2F%2Fkorea-public-data-catalog-mcp-production.up.railway.app%2Fmcp)
+
+직접 입력할 때는 `Settings/Customize → Connectors → Add custom connector`에서 다음
+값을 사용합니다. 화면 이름은 Claude 버전에 따라 조금 다를 수 있습니다.
+
+```text
+이름: Korea Public Data Catalog
+원격 MCP URL: https://korea-public-data-catalog-mcp-production.up.railway.app/mcp
+인증: 없음
+```
+
+`/mcp`까지 포함해야 합니다. GitHub 주소, 서버 루트 주소, `/health`, `localhost`는
+Connector URL이 아닙니다. 저장소에서 사전입력 링크를 다시 만들려면 다음 명령을
+사용합니다. 이 명령은 `scripts/print-claude-install-link.mjs`를 실행해 위 링크와 같은
+주소를 출력합니다.
+
+```powershell
+npm run claude:install-link -- https://korea-public-data-catalog-mcp-production.up.railway.app/mcp
+```
+
+사용 중 HTTP `429`가 표시되면 응답의 `Retry-After` 시간이 지난 뒤 다시 시도하세요.
+네트워크 출구를 공유하는 요청은 같은 분당 횟수 묶음을 사용할 수 있습니다.
+
+연결 후 새 채팅의 Connectors 메뉴에서 **Korea Public Data Catalog**를 켜고 아래
+[첫 테스트](#연결-후-첫-테스트)를 실행하세요.
+
+### 로컬 대안 1: Claude Desktop Release의 `.mcpb` 설치
+
+공개 서버를 통하지 않고 자신의 PC에서 실행하고 싶을 때 사용하는 방법입니다.
 
 1. [v0.3.0-beta.2 릴리스](https://github.com/obundh/korea-public-data-catalog-mcp/releases/tag/v0.3.0-beta.2)에서
    `korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb`를 내려받습니다.
@@ -84,7 +116,7 @@ GitHub에서 직접 배포한 Desktop Extension은 자동 업데이트되지 않
 첨부되지 않은 버전은 아래 Claude Code 또는 [수동 Desktop 설정](docs/CLAUDE-SETUP.md)을
 사용할 수 있습니다.
 
-### Claude Code: 저장소의 `.mcp.json` 사용
+### 로컬 대안 2: Claude Code에서 저장소의 `.mcp.json` 사용
 
 Node.js 22.16 이상, Git과 Claude Code가 필요합니다. 저장소에는 프로젝트 범위
 `.mcp.json`이 이미 있으므로 절대경로를 직접 등록할 필요가 없습니다.
@@ -111,11 +143,10 @@ claude mcp list
 claude mcp get korea-public-data-catalog
 ```
 
-> **Desktop Extension의 `+ → Connectors`와 Claude.ai 웹의 Custom Connector는 다른
-> 기능입니다.** `.mcpb`는 사용자의 Claude Desktop에서 실행되는 로컬 확장입니다.
-> Claude.ai의 `Settings/Customize → Connectors → Add custom connector`는 Anthropic
-> 클라우드에서 접속 가능한 공개 HTTPS 원격 MCP 주소가 필요합니다. GitHub 저장소
-> URL, `localhost`, 로컬 파일 경로와 stdio 명령은 그 주소가 아닙니다.
+원격 Custom Connector는 위 공개 서버를 사용하므로 설치와 로컬 업데이트가 필요
+없습니다. `.mcpb`, `.mcp.json`, 수동 JSON 설정은 같은 7개 도구를 자신의 PC에서
+실행하는 로컬 방식입니다. 두 방식 모두 96,056건 정적 스냅샷을 검색하며 실시간
+공공 API를 호출하지 않습니다.
 
 화면별 설치, 수동 설정과 문제 해결은 [Claude 연결 안내](docs/CLAUDE-SETUP.md)를
 참고하세요.
@@ -193,11 +224,12 @@ claude mcp get korea-public-data-catalog
 속도와 결과 재현성이 높고 API 키도 필요 없습니다. 대신 포털에 새 데이터가
 등록되거나 내용이 바뀌어도 자동 반영되지 않습니다.
 
-새 카탈로그 릴리스가 나오면 Desktop Extension 사용자는 새 `.mcpb`를 수동으로 다시
-설치하고, 소스 사용자는 저장소를 업데이트해 다시 빌드한 뒤 Claude를 재시작합니다.
-개별 사용자가 매 질문마다 데이터를 갱신할 필요는 없습니다. 실제 원자료를 쓰기
-전에는 응답의 공식 URL에서 게시 상태, 최신성, 이용조건, 다운로드/API 방법을 다시
-확인하세요.
+공개 원격 Connector 사용자는 매 질문마다 갱신하거나 다시 설치할 필요가 없습니다.
+프로젝트 관리자가 검증된 새 스냅샷을 서버에 배포하면 이후 요청부터 적용됩니다.
+Desktop Extension 사용자는 새 `.mcpb`를 수동으로 다시 설치하고, 소스 사용자는
+저장소를 업데이트해 다시 빌드한 뒤 Claude를 재시작해야 합니다. 어느 방식이든 실제
+원자료를 쓰기 전에는 응답의 공식 URL에서 게시 상태, 최신성, 이용조건,
+다운로드/API 방법을 다시 확인하세요.
 
 ## 참고용 결과와 법적 경계
 
@@ -253,6 +285,7 @@ production 의존성만 staging해 내부 인벤토리·raw 자료·테스트·�
 
 - [초보자 안내서](docs/BEGINNER-GUIDE.md)
 - [Claude 연결 안내](docs/CLAUDE-SETUP.md)
+- [원격 배포·운영 안내](docs/REMOTE-DEPLOYMENT.md)
 - [복사해서 쓰는 프롬프트와 응답 예시](docs/PROMPT-EXAMPLES.md)
 - [생성형 이미지 자산 안내](docs/IMAGE-ASSET.md)
 - [법적 안전성 설계](LEGAL-SAFETY.md)

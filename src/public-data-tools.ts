@@ -15,11 +15,18 @@ import {
 export interface PublicDataToolOptions {
   runtimeRelease?: RuntimeLegalRelease;
   mode?: PublicDataRuntimeMode;
+  /**
+   * Optional externally-owned inventory. Remote stateless transports create a
+   * fresh McpServer per HTTP request, so they inject one immutable process-wide
+   * catalog here instead of rebuilding the 96,056-row index for every call.
+   * Externally supplied inventories are never closed by the request server.
+   */
+  inventory?: PublicDataInventoryBackend;
 }
 
 export type PublicDataRuntimeMode = "catalog" | "beta" | "production";
 
-type PublicDataInventoryBackend =
+export type PublicDataInventoryBackend =
   | PublicCatalogInventory
   | PublicDataInventory
   | BetaPreviewInventory;
@@ -172,7 +179,8 @@ export function registerPublicDataTools(
   options: PublicDataToolOptions = {},
 ): void {
   const runtimeMode = resolveRuntimeMode(options);
-  let inventory: PublicDataInventoryBackend | null = null;
+  const ownsInventory = options.inventory === undefined;
+  let inventory: PublicDataInventoryBackend | null = options.inventory ?? null;
   let inventoryPromise: Promise<PublicDataInventoryBackend> | null = null;
   let runtimeRelease: RuntimeLegalRelease | null = options.runtimeRelease ?? null;
 
@@ -449,8 +457,9 @@ export function registerPublicDataTools(
 
   const previousOnClose = server.server.onclose;
   server.server.onclose = () => {
-    inventory?.close();
+    if (ownsInventory) inventory?.close();
     inventory = null;
+    inventoryPromise = null;
     runtimeRelease?.dispose();
     runtimeRelease = null;
     previousOnClose?.();
