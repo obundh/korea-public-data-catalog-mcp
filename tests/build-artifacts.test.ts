@@ -23,6 +23,8 @@ const expectedPublicTools = [
 ];
 const expectedPublicModules = [
   "beta-preview-inventory",
+  "http-index",
+  "http-server",
   "index",
   "legal-compliance",
   "legal-release-runtime",
@@ -63,6 +65,7 @@ async function filesBelow(directory: string): Promise<string[]> {
 
 test("public build contains only the static catalog MCP", async () => {
   await Promise.all([
+    access(resolve(publicDist, "http-index.js")),
     access(resolve(publicDist, "index.js")),
     access(resolve(publicDist, "server.js")),
   ]);
@@ -143,6 +146,7 @@ test("npm pack dry-run excludes legacy source MCP code, catalogs, and inventory 
   const report = reports[0]!;
   const paths = report.files.map((file) => file.path.replaceAll("\\", "/"));
   for (const expected of [
+    "dist/http-index.js",
     "dist/index.js",
     "dist/server.js",
     "CHANGELOG.md",
@@ -155,6 +159,7 @@ test("npm pack dry-run excludes legacy source MCP code, catalogs, and inventory 
     "SECURITY.md",
     "docs/BEGINNER-GUIDE.md",
     "docs/CLAUDE-SETUP.md",
+    "docs/REMOTE-DEPLOYMENT.md",
     "docs/PROMPT-EXAMPLES.md",
     "docs/IMAGE-ASSET.md",
     "docs/assets/korea-public-data-mcp-flow-v2.png",

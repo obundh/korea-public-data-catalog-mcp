@@ -1,12 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
-import { registerPublicDataTools } from "./public-data-tools.js";
+import {
+  registerPublicDataTools,
+  type PublicDataToolOptions,
+} from "./public-data-tools.js";
 
-export function createServer(): McpServer {
+export const SERVER_NAME = "korea-public-data-catalog-mcp";
+export const SERVER_VERSION = "0.4.0-beta.1";
+
+export function createServer(options: PublicDataToolOptions = {}): McpServer {
   const server = new McpServer(
     {
-      name: "korea-public-data-catalog-mcp",
-      version: "0.3.0-beta.2",
+      name: SERVER_NAME,
+      version: SERVER_VERSION,
     },
     {
       instructions:
@@ -14,7 +20,7 @@ export function createServer(): McpServer {
     },
   );
 
-  registerPublicDataTools(server);
+  registerPublicDataTools(server, options);
 
   return server;
 }

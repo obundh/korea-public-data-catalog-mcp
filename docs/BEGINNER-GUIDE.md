@@ -2,7 +2,7 @@
 
 ![아이디어가 96,056건 정적 목록 검색과 공공데이터 조합 설계로 이어지는 과정](assets/korea-public-data-mcp-flow-v2.png)
 
-> 대상 버전: `v0.3.0-beta.2` · 기본 런타임 모드: `catalog`
+> 공개 원격 서버: `v0.4.0-beta.1` · 기본 런타임 모드: `catalog`
 
 ## 한 문장으로 설명하면
 
@@ -45,7 +45,31 @@ MCP는 후보 데이터명, 제공기관, 제공 형식, 공식 페이지를 찾
 | 현재 스냅샷의 기준일과 건수 표시 | 국가 총량·완전성·최신성 보증 |
 | 원자료에서 재확인할 사항 제안 | 이용허가 또는 법률의견 제공 |
 
-## 가장 쉬운 설치: Claude Desktop Extension
+## 가장 쉬운 연결: Claude Custom Connector
+
+프로그램을 설치할 필요가 없습니다. Claude에 로그인한 브라우저에서 아래 링크를
+열고 이름과 주소를 확인한 뒤 **Add** 또는 **추가**를 누르세요.
+
+[Claude에 Korea Public Data Catalog 추가](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Korea+Public+Data+Catalog&connectorUrl=https%3A%2F%2Fkorea-public-data-catalog-mcp-production.up.railway.app%2Fmcp)
+
+직접 추가할 때는 Claude의 `Settings/Customize → Connectors → Add custom connector`
+화면에 다음 값을 넣습니다. 화면 이름은 버전에 따라 조금 다를 수 있습니다.
+
+```text
+이름: Korea Public Data Catalog
+URL: https://korea-public-data-catalog-mcp-production.up.railway.app/mcp
+```
+
+`/mcp`까지 모두 입력해야 합니다. 인증은 필요 없습니다. 새 채팅의 Connectors
+메뉴에서 **Korea Public Data Catalog**를 켠 뒤 아래 첫 프롬프트를 사용하세요.
+
+이 공개 서버는 읽기 전용이며 2026-06-30 기준 96,056건 정적 메타데이터만
+검색합니다. 공공 API를 실시간 호출하거나 파일과 실제 데이터 값을 가져오지
+않습니다.
+
+## 로컬 대안: Claude Desktop Extension
+
+공개 서버 대신 자신의 PC에서 실행하고 싶다면 다음 방법을 사용합니다.
 
 1. [v0.3.0-beta.2 릴리스](https://github.com/obundh/korea-public-data-catalog-mcp/releases/tag/v0.3.0-beta.2)에서
    `korea-public-data-catalog-mcp-v0.3.0-beta.2.mcpb`를 내려받습니다.
@@ -84,10 +108,10 @@ claude
 쓰는 사용자 범위 등록, macOS 경로와 수동 Desktop JSON 설정은
 [Claude 연결 안내](CLAUDE-SETUP.md)를 따르세요.
 
-> Desktop Extension 설치 후 채팅의 `+ → Connectors`에 나타나는 로컬 도구와
-> Claude.ai 웹의 `Settings/Customize → Connectors → Add custom connector`는 서로
-> 다릅니다. 웹 Custom Connector에는 외부에서 접속 가능한 공개 HTTPS 원격 MCP URL이
-> 필요하며, `.mcpb`, GitHub URL, `localhost`와 로컬 파일 경로는 해당하지 않습니다.
+원격 Custom Connector는 설치 없이 공개 서버를 사용하고, Desktop Extension과
+Claude Code는 같은 도구를 자신의 PC에서 실행합니다. 둘 다 같은 정적 카탈로그를
+사용하며 실시간 API를 호출하지 않습니다. `.mcpb`, GitHub URL, `localhost`와 로컬
+파일 경로를 웹 Custom Connector의 URL 입력란에 넣으면 안 됩니다.
 
 ## 처음 실행할 때 권장하는 순서
 
@@ -95,6 +119,16 @@ claude
 
 > 현재 카탈로그의 기준일, 파싱 건수, 출처 페이지 보고 건수와 차이를 알려줘. 어느
 > 것도 대한민국 전체 공공데이터 총량이라고 말하지 마.
+
+정상이라면 대략 다음처럼 답합니다.
+
+```text
+기준일: 2026-06-30
+CSV 파싱 건수: 96,056건
+출처 페이지 보고 건수: 87,581건
+차이: 8,475건
+주의: 대한민국 전체 공공데이터 총량이 아니며, 질의 중 외부 API를 호출하지 않음
+```
 
 ### 2. 만들고 싶은 것을 설명합니다
 
@@ -187,9 +221,10 @@ CSV, JSON 같은 형식과 업데이트 주기는 출처 스냅샷에 적혀 있
 ## 업데이트는 누가 하나요?
 
 사용자가 질문할 때마다 업데이트할 필요는 없습니다. 프로젝트 관리자가 새로운 공식
-월간 목록을 검증해 정적 카탈로그 릴리스로 만듭니다. Desktop Extension 사용자는 새
-`.mcpb`를 수동으로 다시 설치하고, 소스 사용자는 저장소를 업데이트해 다시 빌드하면
-됩니다.
+월간 목록을 검증해 정적 카탈로그 릴리스로 만듭니다. 공개 원격 Connector 사용자는
+다시 설치할 필요가 없고, 관리자가 서버를 갱신하면 이후 요청부터 적용됩니다.
+Desktop Extension 사용자는 새 `.mcpb`를 수동으로 다시 설치하고, 소스 사용자는
+저장소를 업데이트해 다시 빌드하면 됩니다.
 
 정적 방식은 매번 포털을 호출하지 않아 빠르고 결과가 재현되지만, 마지막 스냅샷 이후
 변경은 알 수 없습니다. 실제 원자료를 사용하려는 시점에 공식 페이지를 다시 확인하는

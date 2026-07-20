@@ -1,4 +1,6 @@
 .git
+.github
+.railway
 .env
 .env.*
 *.key
@@ -7,6 +9,13 @@
 *.pfx
 *.pem
 dist-legacy
+artifacts
+desktop-extension
+docs
+tests
+scripts/*
+!scripts/clean-dist.mjs
+src/source-mcp
 inventory/.work
 inventory/*.sqlite3
 inventory/*.sqlite3-*
@@ -21,6 +30,7 @@ inventory/quarantine
 inventory/raw
 inventory/reports
 inventory/snapshots
+inventory
 node_modules
 src/source-mcp/assets/catalogs
 src/source-mcp/generated
